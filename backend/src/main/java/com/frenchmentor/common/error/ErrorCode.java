@@ -1,0 +1,14 @@
+package com.frenchmentor.common.error;
+
+public enum ErrorCode {
+    INTERNAL_ERROR,
+    VALIDATION_ERROR,
+    UNAUTHORIZED,
+    FORBIDDEN,
+    EMAIL_ALREADY_EXISTS,
+    USERNAME_ALREADY_EXISTS,
+    INVALID_CREDENTIALS,
+    USER_NOT_FOUND,
+    COURSE_NOT_FOUND,
+    CHAPTER_NOT_FOUND
+}

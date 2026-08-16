@@ -1,0 +1,71 @@
+import { Link, Route, Routes } from "react-router-dom";
+import { ProtectedRoute } from "./features/auth/ProtectedRoute";
+import { ChapterDetailPage } from "./pages/ChapterDetailPage";
+import { CourseDetailPage } from "./pages/CourseDetailPage";
+import { CourseListPage } from "./pages/CourseListPage";
+import { HomePage } from "./pages/HomePage";
+import { HealthPage } from "./pages/HealthPage";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { useAuthStore } from "./stores/authStore";
+
+export function App() {
+  const token = useAuthStore((state) => state.token);
+  const user = useAuthStore((state) => state.user);
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div>
+          <h1>FrenchMentor AI</h1>
+          <p>Course-synchronized AI French learning platform</p>
+        </div>
+        <nav>
+          {token ? <span>{user?.username ?? "Signed in"}</span> : <Link to="/login">Login</Link>}
+          <Link to="/">Home</Link>
+          <Link to="/courses">Courses</Link>
+          <Link to="/health">Health</Link>
+        </nav>
+      </header>
+      <main>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/health" element={<HealthPage />} />
+          <Route
+            path="/courses"
+            element={
+              <ProtectedRoute>
+                <CourseListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/courses/:courseId"
+            element={
+              <ProtectedRoute>
+                <CourseDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/chapters/:chapterId"
+            element={
+              <ProtectedRoute>
+                <ChapterDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
