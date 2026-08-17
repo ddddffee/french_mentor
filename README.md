@@ -24,7 +24,7 @@ AI Evaluation
 
 ## Current Status
 
-当前状态：Phase 0 工程初始化已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector 迁移、smoke test 和 full Docker Compose startup 均已通过。
+当前状态：Phase 0-5 已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector/Tutor 迁移、RAG/Tutor API smoke test 和 full Docker Compose startup 均已通过。
 
 开发前请阅读：
 
@@ -135,6 +135,103 @@ GET /api/v1/courses with Bearer token -> course list
 GET /api/v1/courses/{id} with Bearer token -> course + chapters
 GET /api/v1/courses/{id}/chapters with Bearer token -> chapters
 GET /api/v1/chapters/{id} with Bearer token -> chapter + knowledge points
+```
+
+## Phase 3 Knowledge Base Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `documents` and `document_chunks` schema migration.
+2. Markdown, TXT, and PDF parsing.
+3. Text normalization and chunking with `chunkSize=800` and `chunkOverlap=120`.
+4. Document metadata with `courseId`, `chapterId`, `documentId`, `page`, `section`, and `language`.
+5. Admin document APIs for upload, list, status, delete, and reprocess.
+6. Frontend `/admin/documents` page for upload, status, chunk counts, reprocess, and delete.
+
+Minimum demo path:
+
+```text
+Register or login
+Open http://localhost:5173/admin/documents
+Select a course and optional chapter
+Upload a Markdown, TXT, or PDF file
+Confirm status COMPLETED and chunk count > 0
+Click Reprocess and confirm status remains COMPLETED
+```
+
+AI status:
+
+```text
+Phase 3 does not call embedding or chat models.
+Embedding and vector retrieval start in Phase 4.
+```
+
+## Phase 4 RAG Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `document_chunks.embedding` is constrained to `vector(1024)` with PGVector HNSW cosine index.
+2. Chunk embedding metadata: `embedding_status` and `embedding_model`.
+3. Configurable embedding provider: local deterministic `mock` by default, Qwen-compatible embedding via `EMBEDDING_PROVIDER=qwen`.
+4. Admin embed API: `POST /api/v1/admin/documents/{id}/embed`.
+5. RAG search API: `POST /api/v1/rag/search`.
+6. Retrieval uses `courseId` and optional `chapterId` metadata filter, `topK`, and `similarityThreshold`.
+7. Search responses return `chunks`, `sources`, `similarity`, and `noEvidence`.
+8. Frontend `/admin/documents` shows embedded chunk counts and provides an Embed action.
+
+Minimum demo path:
+
+```text
+Register or login
+Open http://localhost:5173/admin/documents
+Upload a Markdown, TXT, or PDF file
+Click Embed and confirm embedded count matches chunk count
+POST /api/v1/rag/search with courseId, optional chapterId, and a question
+Confirm sources are returned, or noEvidence=true when below threshold
+```
+
+API smoke path:
+
+```text
+POST /api/v1/admin/documents/{id}/embed with Bearer token -> embeddedChunkCount
+POST /api/v1/rag/search with Bearer token -> chunks + sources + noEvidence
+```
+
+## Phase 5 AI Tutor Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `conversations` and `messages` schema migration.
+2. Authenticated Tutor APIs for creating conversation, fetching history, and sending messages.
+3. Chat model abstraction with local deterministic mock by default and Qwen-compatible chat provider by configuration.
+4. Tutor responses use RAG retrieval and return source citations.
+5. No-evidence answers avoid unsupported course claims.
+6. Frontend `/tutor?courseId=&chapterId=` page with message list, input, loading/error states, and source citations.
+7. Chapter detail page links into AI Tutor with course and chapter context.
+
+Minimum demo path:
+
+```text
+Register or login
+Upload and embed a document in /admin/documents
+Open a chapter and click Open Tutor
+Ask a question covered by the embedded document
+Confirm the answer and source citations are shown
+Ask an unrelated question and confirm the answer says course evidence is missing
+```
+
+API smoke path:
+
+```text
+POST /api/v1/tutor/conversations -> conversation id
+POST /api/v1/tutor/conversations/{id}/messages -> answer + sources + noEvidence
+GET /api/v1/tutor/conversations/{id} -> persisted message history
 ```
 
 Backend:

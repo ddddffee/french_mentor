@@ -34,6 +34,35 @@ Implemented in Phase 2:
 4. Home page entry into the course browser.
 5. Loading, empty, error, and success states for course browsing.
 
+## Phase 3 Scope
+
+Implemented in Phase 3:
+
+1. `/admin/documents` page.
+2. Course and chapter selection for uploads.
+3. Markdown, TXT, and PDF file upload.
+4. Document status and chunk count display.
+5. Reprocess and delete actions.
+6. Loading, empty, error, and success states for document management.
+
+## Phase 4 Scope
+
+Implemented in Phase 4:
+
+1. `/admin/documents` displays embedded chunk count.
+2. Completed documents can trigger the backend Embed action.
+3. Document list refreshes after embedding completes.
+
+## Phase 5 Scope
+
+Implemented in Phase 5:
+
+1. `/tutor?courseId=&chapterId=` AI Tutor page.
+2. Automatic conversation creation for selected course/chapter context.
+3. Message list, user input, loading/error states, and retry.
+4. Source citations and no-evidence indicators.
+5. Chapter detail page entry into AI Tutor.
+
 ## Run
 
 ```bash

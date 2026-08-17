@@ -13,3 +13,16 @@ spring:
     redis:
       host: localhost
       port: 6379
+
+frenchmentor:
+  storage:
+    documents-dir: ${java.io.tmpdir}/frenchmentor-test-documents
+  ai:
+    chat:
+      provider: mock
+    embedding:
+      provider: mock
+      dimensions: 1024
+  rag:
+    top-k: 5
+    similarity-threshold: 0.70

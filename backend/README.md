@@ -44,6 +44,54 @@ Implemented in Phase 2:
    - `GET /api/v1/chapters/{id}`
 4. Course, chapter, and knowledge point integration tests.
 
+## Phase 3 Scope
+
+Implemented in Phase 3:
+
+1. Knowledge Base schema through `V4__knowledge_base_schema.sql`.
+2. Local document storage configured by `DOCUMENT_STORAGE_DIR`.
+3. Markdown, TXT, and PDF parsing.
+4. Text chunking with `chunkSize=800` and `chunkOverlap=120`.
+5. Read/write admin document APIs:
+   - `POST /api/v1/admin/documents`
+   - `GET /api/v1/admin/documents`
+   - `GET /api/v1/admin/documents/{id}/status`
+   - `DELETE /api/v1/admin/documents/{id}`
+   - `POST /api/v1/admin/documents/{id}/reprocess`
+6. Parser, chunking, and admin document API tests.
+
+## Phase 4 Scope
+
+Implemented in Phase 4:
+
+1. RAG vector schema through `V5__document_chunk_vector_index.sql`.
+2. `document_chunks.embedding` uses `vector(1024)` with PGVector HNSW cosine index.
+3. Chunk embedding metadata: `embedding_status` and `embedding_model`.
+4. Embedding abstraction with local mock provider and Qwen-compatible provider.
+5. RAG APIs:
+   - `POST /api/v1/admin/documents/{id}/embed`
+   - `POST /api/v1/rag/search`
+6. Retrieval filters by `courseId` and optional `chapterId`.
+7. Search responses include chunks, sources, similarity, and `noEvidence`.
+
+Local default uses `EMBEDDING_PROVIDER=mock`. Use `EMBEDDING_PROVIDER=qwen` with `QWEN_API_KEY` to call the configured Qwen-compatible embedding endpoint.
+
+## Phase 5 Scope
+
+Implemented in Phase 5:
+
+1. Tutor schema through `V6__tutor_conversation_schema.sql`.
+2. Conversation and message persistence.
+3. Chat model abstraction with local mock provider and Qwen-compatible provider.
+4. AI Tutor APIs:
+   - `POST /api/v1/tutor/conversations`
+   - `GET /api/v1/tutor/conversations/{id}`
+   - `POST /api/v1/tutor/conversations/{id}/messages`
+5. RAG-grounded answer generation with source citations.
+6. No-evidence answer strategy when retrieval returns no sources.
+
+Local default uses `CHAT_PROVIDER=mock`. Use `CHAT_PROVIDER=qwen` with `QWEN_API_KEY` to call the configured Qwen-compatible chat endpoint.
+
 ## Run
 
 Requires Maven and Java 21 target runtime.

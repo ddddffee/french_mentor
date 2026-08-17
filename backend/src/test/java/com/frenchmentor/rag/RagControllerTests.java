@@ -1,0 +1,215 @@
+package com.frenchmentor.rag;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frenchmentor.course.Chapter;
+import com.frenchmentor.course.ChapterRepository;
+import com.frenchmentor.course.Course;
+import com.frenchmentor.course.CourseRepository;
+import com.frenchmentor.course.CourseStatus;
+import com.frenchmentor.knowledge.DocumentChunkRepository;
+import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
+import com.frenchmentor.user.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class RagControllerTests {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private CourseRepository courseRepository;
+
+    @Autowired
+    private ChapterRepository chapterRepository;
+
+    @Autowired
+    private KnowledgeDocumentRepository documentRepository;
+
+    @Autowired
+    private DocumentChunkRepository chunkRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private Course course;
+    private Chapter grammarChapter;
+    private Chapter cultureChapter;
+
+    @BeforeEach
+    void setUp() {
+        chunkRepository.deleteAll();
+        documentRepository.deleteAll();
+        chapterRepository.deleteAll();
+        courseRepository.deleteAll();
+        userRepository.deleteAll();
+
+        course = new Course();
+        course.setCode("FR-RAG-TEST");
+        course.setTitle("French RAG Test Course");
+        course.setLevel("A1");
+        course.setDescription("Course used by RAG tests.");
+        course.setStatus(CourseStatus.PUBLISHED);
+        course = courseRepository.save(course);
+
+        grammarChapter = chapter("Past Tense", 1);
+        cultureChapter = chapter("Culture", 2);
+    }
+
+    @Test
+    void embedDocumentGeneratesChunkEmbeddings() throws Exception {
+        String token = registerAndGetToken();
+        Long documentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+
+        mockMvc.perform(post("/api/v1/admin/documents/{id}/embed", documentId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.documentId").value(documentId))
+                .andExpect(jsonPath("$.data.chunkCount").value(1))
+                .andExpect(jsonPath("$.data.embeddedChunkCount").value(1))
+                .andExpect(jsonPath("$.data.model").value("mock-hashing-1024"));
+
+        assertThat(chunkRepository.countByDocumentIdAndEmbeddingStatus(documentId, "EMBEDDED")).isEqualTo(1);
+    }
+
+    @Test
+    void ragSearchReturnsSourcesWithCourseAndChapterFilter() throws Exception {
+        String token = registerAndGetToken();
+        Long grammarDocumentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+        Long cultureDocumentId = uploadText(token, cultureChapter, "bonjour is a greeting used in daily culture");
+        embed(token, grammarDocumentId);
+        embed(token, cultureDocumentId);
+
+        mockMvc.perform(post("/api/v1/rag/search")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(Map.of(
+                                "courseId", course.getId(),
+                                "chapterId", grammarChapter.getId(),
+                                "question", "passe compose avoir etre",
+                                "similarityThreshold", 0.20
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.noEvidence").value(false))
+                .andExpect(jsonPath("$.data.sources[0].documentId").value(grammarDocumentId))
+                .andExpect(jsonPath("$.data.sources[0].chapterTitle").value("Past Tense"))
+                .andExpect(jsonPath("$.data.sources[0].section").isNotEmpty())
+                .andExpect(jsonPath("$.data.sources[0].similarity").isNumber());
+    }
+
+    @Test
+    void highSimilarityThresholdReturnsNoEvidence() throws Exception {
+        String token = registerAndGetToken();
+        Long documentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+        embed(token, documentId);
+
+        mockMvc.perform(post("/api/v1/rag/search")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(Map.of(
+                                "courseId", course.getId(),
+                                "question", "unrelated classroom vocabulary",
+                                "similarityThreshold", 0.99
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.noEvidence").value(true))
+                .andExpect(jsonPath("$.data.sources.length()").value(0));
+    }
+
+    @Test
+    void ragSearchRequiresAuthentication() throws Exception {
+        mockMvc.perform(post("/api/v1/rag/search")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(Map.of(
+                                "courseId", 1,
+                                "question", "passe compose"
+                        ))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("UNAUTHORIZED"));
+    }
+
+    private Chapter chapter(String title, int sortOrder) {
+        Chapter chapter = new Chapter();
+        chapter.setCourse(course);
+        chapter.setTitle(title);
+        chapter.setDescription(title + " chapter.");
+        chapter.setSortOrder(sortOrder);
+        return chapterRepository.save(chapter);
+    }
+
+    private Long uploadText(String token, Chapter chapter, String content) throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                chapter.getTitle().replaceAll("\\s+", "-") + ".txt",
+                "text/plain",
+                content.getBytes(StandardCharsets.UTF_8)
+        );
+        String response = mockMvc.perform(multipart("/api/v1/admin/documents")
+                        .file(file)
+                        .param("courseId", course.getId().toString())
+                        .param("chapterId", chapter.getId().toString())
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(response).path("data").path("id").asLong();
+    }
+
+    private void embed(String token, Long documentId) throws Exception {
+        mockMvc.perform(post("/api/v1/admin/documents/{id}/embed", documentId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    private String registerAndGetToken() throws Exception {
+        String response = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(Map.of(
+                                "username", "rag_learner",
+                                "email", "rag@example.com",
+                                "password", "password123"
+                        ))))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        if (objectMapper.readTree(response).path("success").asBoolean()) {
+            return objectMapper.readTree(response).path("data").path("token").asText();
+        }
+
+        String loginResponse = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsBytes(Map.of(
+                                "email", "rag@example.com",
+                                "password", "password123"
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return objectMapper.readTree(loginResponse).path("data").path("token").asText();
+    }
+}

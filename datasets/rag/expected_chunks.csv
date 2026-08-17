@@ -1,0 +1,3 @@
+question_id,expected_section,expected_terms
+rag-001,Presentation,"je m'appelle;name"
+rag-002,Salutations,"bonjour;greeting"

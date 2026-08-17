@@ -1,5 +1,7 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
+import { AdminDocumentsPage } from "./pages/AdminDocumentsPage";
+import { AITutorPage } from "./pages/AITutorPage";
 import { ChapterDetailPage } from "./pages/ChapterDetailPage";
 import { CourseDetailPage } from "./pages/CourseDetailPage";
 import { CourseListPage } from "./pages/CourseListPage";
@@ -24,6 +26,8 @@ export function App() {
           {token ? <span>{user?.username ?? "Signed in"}</span> : <Link to="/login">Login</Link>}
           <Link to="/">Home</Link>
           <Link to="/courses">Courses</Link>
+          <Link to="/tutor">Tutor</Link>
+          <Link to="/admin/documents">Documents</Link>
           <Link to="/health">Health</Link>
         </nav>
       </header>
@@ -59,6 +63,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ChapterDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tutor"
+            element={
+              <ProtectedRoute>
+                <AITutorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/documents"
+            element={
+              <ProtectedRoute>
+                <AdminDocumentsPage />
               </ProtectedRoute>
             }
           />

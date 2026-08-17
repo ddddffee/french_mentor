@@ -53,6 +53,10 @@ select {
   width: 100%;
 }
 
+input[type="file"] {
+  background: #ffffff;
+}
+
 label {
   color: #334155;
   display: grid;
@@ -362,6 +366,136 @@ main {
   font-size: 13px;
 }
 
+.document-form {
+  align-items: end;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  margin-top: 20px;
+}
+
+.document-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.document-row {
+  align-items: center;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1.5fr auto auto auto auto;
+  padding: 14px;
+}
+
+.document-row > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.document-row span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.document-status {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+}
+
+.document-status-completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.document-status-failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.document-status-pending,
+.document-status-processing {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.document-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.document-error {
+  color: #991b1b;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.tutor-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.message-list {
+  display: grid;
+  gap: 12px;
+  min-height: 260px;
+}
+
+.message-bubble {
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  max-width: 82%;
+  padding: 14px;
+}
+
+.message-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message-user {
+  background: #eff6ff;
+  justify-self: end;
+}
+
+.message-assistant {
+  background: #f8fafc;
+  justify-self: start;
+}
+
+.source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.source-list span,
+.no-evidence {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  color: #475569;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.no-evidence {
+  color: #92400e;
+}
+
+.tutor-form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+}
+
 @media (max-width: 720px) {
   .app-header,
   .action-panel {
@@ -377,7 +511,14 @@ main {
     padding: 20px;
   }
 
-  .knowledge-row {
+  .knowledge-row,
+  .document-form,
+  .document-row,
+  .tutor-form {
     grid-template-columns: 1fr;
+  }
+
+  .message-bubble {
+    max-width: 100%;
   }
 }
