@@ -91,3 +91,23 @@ npm run dev
 The app proxies `/api` requests to `http://localhost:8080` during local development.
 
 Docker Compose serves the built frontend on `http://localhost:5173` and proxies `/api` requests to the backend service.
+
+## Phase 8 Scope
+
+Implemented in Phase 8:
+
+1. Full learner flow entries from Home and header navigation.
+2. `/tutor` course picker when no `courseId` is provided.
+3. `/scenarios` course picker when no `courseId` is provided.
+4. Route-level application error fallback.
+5. Not-found page for unknown routes.
+6. Responsive flow cards matching the existing panel/card UI.
+
+Verified:
+
+1. `npm run lint`.
+2. `npx tsc -b`.
+3. `docker compose -f infra/docker-compose.yml build frontend`.
+4. SPA HTTP checks for `/` and `/tutor`.
+
+Note: native Windows `npm run build` is blocked by local Vite/esbuild `spawn EPERM`; Docker Compose performs the same production frontend build successfully.

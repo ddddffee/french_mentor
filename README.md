@@ -331,3 +331,40 @@ Smoke test:
 Phase 0 targets Java 21. The current implementation is configured for Java 21 through Maven, Docker, and Spring Boot settings.
 
 Local verification requires Maven or a Maven Docker image. Docker images for Phase 0 reuse `maven:3.9.9-eclipse-temurin-21` for backend packaging, backend runtime, frontend build, and frontend static serving.
+
+## Phase 8 Frontend Flow Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. Frontend shell includes a route-level error boundary and `*` not-found page.
+2. Home page exposes direct entries for Courses, AI Tutor, Agent Practice, and Learning Records.
+3. `/tutor` can be opened from navigation without query parameters; it lets the learner choose a course before creating a tutor conversation.
+4. `/scenarios` can be opened from navigation without query parameters; it lets the learner choose a course before starting practice.
+5. Existing chapter-scoped links still preserve `courseId` and optional `chapterId`.
+6. Expired or invalid tokens continue to clear the auth session through the Axios `401` interceptor and protected routes redirect to `/login`.
+
+Minimum demo path:
+
+```text
+Register or login
+Home -> Courses -> Course -> Chapter -> Open Tutor
+Home -> Agent Practice -> choose course -> start scenario -> finish practice -> View Result
+Home -> Records -> learning detail
+Open /unknown -> Not Found -> Back to home
+```
+
+Validation:
+
+```text
+npm run lint -> PASS
+npx tsc -b -> PASS
+docker compose -f infra/docker-compose.yml build frontend -> PASS
+Backend Maven tests in Docker -> PASS
+docker compose -f infra/docker-compose.yml up -d --build -> PASS
+scripts\smoke-test.ps1 -> PASS
+GET http://localhost:5173/ and /tutor -> 200
+```
+
+Local limitation: native Windows `npm run build` reaches TypeScript successfully but Vite/esbuild fails with `spawn EPERM`; Docker Compose remains the verified production frontend build path.

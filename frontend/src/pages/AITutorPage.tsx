@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchCourses } from "../api/course";
 import { createTutorConversation, fetchTutorConversation, sendTutorMessage, type TutorMessage } from "../api/tutor";
 import { AsyncState } from "../features/course/AsyncState";
 
@@ -13,6 +14,13 @@ export function AITutorPage() {
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [optimisticQuestion, setOptimisticQuestion] = useState<TutorMessage | null>(null);
+
+  const courseQuery = useQuery({
+    enabled: !courseId,
+    queryKey: ["courses"],
+    queryFn: fetchCourses,
+    retry: false
+  });
 
   const createMutation = useMutation({
     mutationFn: () => createTutorConversation(courseId, chapterId),
@@ -69,8 +77,41 @@ export function AITutorPage() {
   if (!courseId) {
     return (
       <section className="page-stack">
-        <AsyncState message="Choose a course before opening AI Tutor." tone="error" />
-        <Link className="text-link" to="/courses">Back to courses</Link>
+        <Link className="text-link" to="/">Back to home</Link>
+        <div className="panel">
+          <div className="panel-heading">
+            <div>
+              <h2>AI Tutor</h2>
+              <p className="section-copy">Choose a course before starting a tutor session.</p>
+            </div>
+          </div>
+          {courseQuery.isLoading && <AsyncState message="Loading courses..." />}
+          {courseQuery.error && (
+            <AsyncState
+              message="Courses could not be loaded."
+              onRetry={() => courseQuery.refetch()}
+              retrying={courseQuery.isFetching}
+              tone="error"
+            />
+          )}
+          {!courseQuery.isLoading && !courseQuery.error && courseQuery.data?.length === 0 && (
+            <AsyncState message="No courses are available yet." />
+          )}
+          {courseQuery.data && courseQuery.data.length > 0 && (
+            <div className="course-grid">
+              {courseQuery.data.map((course) => (
+                <Link className="course-card" key={course.id} to={`/tutor?courseId=${course.id}`}>
+                  <div className="course-card-top">
+                    <span className="level-badge">{course.level}</span>
+                    <span>{course.code}</span>
+                  </div>
+                  <h3>{course.title}</h3>
+                  <p>{course.description ?? "No description available."}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     );
   }

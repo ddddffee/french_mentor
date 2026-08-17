@@ -84,6 +84,24 @@ export function HomePage() {
         </div>
         <Link className="primary-link" to="/courses">Open courses</Link>
       </div>
+
+      <div className="home-action-grid">
+        <Link className="flow-card" to="/tutor">
+          <span>AI Tutor</span>
+          <strong>Start a grounded tutor session</strong>
+          <p>Choose a course and ask questions against the current course material.</p>
+        </Link>
+        <Link className="flow-card" to="/scenarios">
+          <span>Agent Practice</span>
+          <strong>Run a guided practice flow</strong>
+          <p>Select a course, pick a scenario, and continue to the result page.</p>
+        </Link>
+        <Link className="flow-card" to="/learning-records">
+          <span>Records</span>
+          <strong>Review completed practice</strong>
+          <p>Open summaries, scores, and mistake details from previous sessions.</p>
+        </Link>
+      </div>
     </section>
   );
 }

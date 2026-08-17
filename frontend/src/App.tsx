@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from "react-router-dom";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { AdminDocumentsPage } from "./pages/AdminDocumentsPage";
 import { AITutorPage } from "./pages/AITutorPage";
@@ -10,6 +11,7 @@ import { HealthPage } from "./pages/HealthPage";
 import { LearningDetailPage } from "./pages/LearningDetailPage";
 import { LearningRecordsPage } from "./pages/LearningRecordsPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { PracticePage } from "./pages/PracticePage";
 import { PracticeResultPage } from "./pages/PracticeResultPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -39,7 +41,8 @@ export function App() {
         </nav>
       </header>
       <main>
-        <Routes>
+        <AppErrorBoundary>
+          <Routes>
           <Route
             path="/"
             element={
@@ -130,8 +133,10 @@ export function App() {
             }
           />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-        </Routes>
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </AppErrorBoundary>
       </main>
     </div>
   );

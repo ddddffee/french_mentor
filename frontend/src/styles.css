@@ -152,6 +152,49 @@ main {
   gap: 16px;
 }
 
+.home-action-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.flow-card {
+  background: #ffffff;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  color: inherit;
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+}
+
+.flow-card:hover {
+  border-color: #1d4ed8;
+}
+
+.flow-card span {
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.flow-card strong,
+.flow-card p {
+  margin: 0;
+}
+
+.flow-card p {
+  color: #5c6675;
+}
+
+.centered-panel {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin: 0 auto;
+  max-width: 520px;
+}
+
 .auth-panel {
   background: #ffffff;
   border: 1px solid #e2e8f0;
