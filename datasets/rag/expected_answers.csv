@@ -1,0 +1,3 @@
+question_id,expected_answer_terms
+rag-001,"je m'appelle;name;introduce"
+rag-002,"bonjour;hello;greeting"

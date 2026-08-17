@@ -36,3 +36,19 @@ Useful options:
 ```
 
 Note: `api-smoke-test.ps1` promotes a fresh local test user to `ADMIN` through the Compose PostgreSQL container because public registration intentionally creates `LEARNER` users only.
+
+## Phase 11
+
+Run RAG retrieval evaluation:
+
+```powershell
+.\scripts\run-rag-eval.ps1
+```
+
+Run Agent expected-action evaluation:
+
+```powershell
+.\scripts\run-agent-eval.ps1
+```
+
+Both scripts write latest results under `experiments/rag/latest` and `experiments/agent/latest`.

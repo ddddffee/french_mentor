@@ -1,0 +1,11 @@
+﻿{
+    "runId":  "20260817-140330",
+    "dataset":  "datasets/rag/questions.csv",
+    "topK":  5,
+    "similarityThreshold":  0.1,
+    "model":  "mock",
+    "recallAtK":  1,
+    "precisionAtK":  0.375,
+    "mrr":  1,
+    "questionCount":  2
+}

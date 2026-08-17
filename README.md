@@ -452,3 +452,31 @@ Docker Compose startup -> PASS
 Health smoke test -> PASS
 API smoke test -> PASS
 ```
+
+## Phase 11 AI Evaluation Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. RAG evaluation datasets: `datasets/rag/questions.csv`, `expected_chunks.csv`, and `expected_answers.csv`.
+2. Agent evaluation datasets: `datasets/agent/user_replies.csv`, `expected_actions.csv`, and `scenario_cases.json`.
+3. RAG evaluation script: `scripts/run-rag-eval.ps1`.
+4. Agent evaluation script: `scripts/run-agent-eval.ps1`.
+5. Experiment outputs under `experiments/rag/latest` and `experiments/agent/latest`.
+
+Verified baseline:
+
+```text
+RAG mock baseline: Recall@5=1.0, Precision@5=0.375, MRR=1.0, questionCount=2
+Agent mock baseline: expectedActionAccuracy=1.0, expectedStateAccuracy=1.0, caseCount=4
+```
+
+Minimum demo path:
+
+```powershell
+.\scripts\run-rag-eval.ps1
+.\scripts\run-agent-eval.ps1
+```
+
+Limitation: Phase 11 metrics are deterministic local mock-provider baselines. They do not claim real Qwen model quality.

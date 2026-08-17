@@ -1,0 +1,5 @@
+reply_id,expected_next_action,expected_state
+agent-001,CONTINUE,WAIT_USER
+agent-002,HINT,HINT
+agent-003,HINT,DETAILED_HINT
+agent-004,CONTINUE,WAIT_USER

@@ -1,0 +1,5 @@
+id,scenario_code,user_reply,attempts_before,notes
+agent-001,introductions,"Bonjour, je m'appelle Marie.",0,correct introduction answer
+agent-002,introductions,"Hello my name is Marie.",0,wrong language first attempt
+agent-003,introductions,"Hello my name is Marie.",1,repeated wrong second attempt
+agent-004,cafe-order,"Je voudrais un cafe, s'il vous plait.",0,correct cafe order answer

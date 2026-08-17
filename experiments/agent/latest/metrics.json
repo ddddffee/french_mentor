@@ -1,0 +1,8 @@
+﻿{
+    "runId":  "20260817-140343",
+    "dataset":  "datasets/agent/user_replies.csv",
+    "model":  "mock",
+    "caseCount":  4,
+    "expectedActionAccuracy":  1,
+    "expectedStateAccuracy":  1
+}

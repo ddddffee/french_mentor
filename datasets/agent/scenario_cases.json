@@ -1,0 +1,10 @@
+[
+  {
+    "scenarioCode": "introductions",
+    "description": "A1 introduction practice with correct and incorrect first-step answers."
+  },
+  {
+    "scenarioCode": "cafe-order",
+    "description": "A1 cafe ordering practice with a correct first-step answer."
+  }
+]

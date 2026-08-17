@@ -10,3 +10,4 @@ expected_actions.csv
 scenario_cases.json
 ```
 
+Phase 11 evaluates deterministic mock Agent behavior by comparing returned `nextAction` and practice session state against `expected_actions.csv`.
