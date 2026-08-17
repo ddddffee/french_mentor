@@ -63,6 +63,15 @@ Implemented in Phase 5:
 4. Source citations and no-evidence indicators.
 5. Chapter detail page entry into AI Tutor.
 
+## Phase 6 Scope
+
+Implemented in Phase 6:
+
+1. `/scenarios?courseId=&chapterId=` scenario selection page.
+2. `/practice/:sessionId` Agent Practice page.
+3. Current state badge, message list, evaluation feedback, send action, and finish action.
+4. Chapter detail page entry into Agent Practice.
+
 ## Run
 
 ```bash

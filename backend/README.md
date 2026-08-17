@@ -92,6 +92,22 @@ Implemented in Phase 5:
 
 Local default uses `CHAT_PROVIDER=mock`. Use `CHAT_PROVIDER=qwen` with `QWEN_API_KEY` to call the configured Qwen-compatible chat endpoint.
 
+## Phase 6 Scope
+
+Implemented in Phase 6:
+
+1. Practice schema through `V7__practice_session_schema.sql`.
+2. Practice session, message, and evaluation persistence.
+3. Explicit Agent Practice state machine controlled by backend code.
+4. Practice APIs:
+   - `GET /api/v1/scenarios`
+   - `POST /api/v1/practice-sessions`
+   - `GET /api/v1/practice-sessions/{id}`
+   - `POST /api/v1/practice-sessions/{id}/messages`
+   - `POST /api/v1/practice-sessions/{id}/finish`
+5. Redis best-effort state cache with PostgreSQL as recovery source of truth.
+6. Mock/Qwen-compatible chat abstraction reused for evaluation JSON.
+
 ## Run
 
 Requires Maven and Java 21 target runtime.

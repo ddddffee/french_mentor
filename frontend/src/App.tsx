@@ -8,7 +8,9 @@ import { CourseListPage } from "./pages/CourseListPage";
 import { HomePage } from "./pages/HomePage";
 import { HealthPage } from "./pages/HealthPage";
 import { LoginPage } from "./pages/LoginPage";
+import { PracticePage } from "./pages/PracticePage";
 import { RegisterPage } from "./pages/RegisterPage";
+import { ScenarioListPage } from "./pages/ScenarioListPage";
 import { useAuthStore } from "./stores/authStore";
 
 export function App() {
@@ -27,6 +29,7 @@ export function App() {
           <Link to="/">Home</Link>
           <Link to="/courses">Courses</Link>
           <Link to="/tutor">Tutor</Link>
+          <Link to="/scenarios">Practice</Link>
           <Link to="/admin/documents">Documents</Link>
           <Link to="/health">Health</Link>
         </nav>
@@ -71,6 +74,22 @@ export function App() {
             element={
               <ProtectedRoute>
                 <AITutorPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/scenarios"
+            element={
+              <ProtectedRoute>
+                <ScenarioListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/practice/:sessionId"
+            element={
+              <ProtectedRoute>
+                <PracticePage />
               </ProtectedRoute>
             }
           />

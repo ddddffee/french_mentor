@@ -234,6 +234,39 @@ POST /api/v1/tutor/conversations/{id}/messages -> answer + sources + noEvidence
 GET /api/v1/tutor/conversations/{id} -> persisted message history
 ```
 
+## Phase 6 Agent Practice Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `practice_sessions`, `practice_messages`, and `evaluations` schema migration.
+2. Authenticated scenario, practice session, message, and finish APIs.
+3. Explicit server-side state machine for `WAIT_USER`, `HINT`, `DETAILED_HINT`, `SHOW_ANSWER`, and `COMPLETED`.
+4. Evaluation persistence with score, feedback, errors, knowledge points, next action, and hint level.
+5. Redis best-effort state cache with PostgreSQL as recovery source of truth.
+6. Frontend `/scenarios?courseId=&chapterId=` and `/practice/:sessionId` pages.
+
+Minimum demo path:
+
+```text
+Register or login
+Open a chapter and click Choose Scenario
+Start Introductions
+Submit an incorrect answer three times and confirm HINT -> DETAILED_HINT -> SHOW_ANSWER
+Submit correct answers and confirm the session reaches COMPLETED
+```
+
+API smoke path:
+
+```text
+GET /api/v1/scenarios -> available scenarios
+POST /api/v1/practice-sessions -> state WAIT_USER + agent prompt
+POST /api/v1/practice-sessions/{id}/messages -> evaluation + next state
+GET /api/v1/practice-sessions/{id} -> persisted messages and evaluations
+POST /api/v1/practice-sessions/{id}/finish -> COMPLETED
+```
+
 Backend:
 
 ```bash

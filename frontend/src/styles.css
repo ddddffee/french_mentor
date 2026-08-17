@@ -238,6 +238,13 @@ main {
   margin-top: 20px;
 }
 
+.scenario-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: 20px;
+}
+
 .course-card {
   border: 1px solid #d8dee8;
   border-radius: 8px;
@@ -245,6 +252,23 @@ main {
   display: grid;
   gap: 10px;
   padding: 18px;
+}
+
+.scenario-card {
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+
+.scenario-card h3,
+.scenario-card p {
+  margin: 0;
+}
+
+.scenario-card p {
+  color: #5c6675;
 }
 
 .course-card:hover,
@@ -440,10 +464,21 @@ main {
   gap: 18px;
 }
 
+.practice-panel {
+  display: grid;
+  gap: 18px;
+}
+
 .message-list {
   display: grid;
   gap: 12px;
   min-height: 260px;
+}
+
+.practice-messages {
+  display: grid;
+  gap: 12px;
+  min-height: 220px;
 }
 
 .message-bubble {
@@ -494,6 +529,46 @@ main {
   display: grid;
   gap: 12px;
   grid-template-columns: 1fr auto;
+}
+
+.state-badge {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 9px;
+}
+
+.state-wait-user,
+.state-ask {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.state-hint,
+.state-detailed-hint,
+.state-show-answer {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.state-completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.evaluation-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+}
+
+.evaluation-panel p {
+  color: #475569;
+  margin: 0;
 }
 
 @media (max-width: 720px) {

@@ -41,6 +41,18 @@ export function ChapterDetailPage() {
             </div>
 
             <div className="content-section">
+              <div className="action-panel">
+                <div>
+                  <h3>Agent Practice</h3>
+                  <p className="section-copy">Practice this chapter with guided state-machine feedback.</p>
+                </div>
+                <Link className="primary-link" to={`/scenarios?courseId=${chapter.course.id}&chapterId=${chapter.id}`}>
+                  Choose Scenario
+                </Link>
+              </div>
+            </div>
+
+            <div className="content-section">
               <h3>Knowledge points</h3>
               {chapter.knowledgePoints.length === 0 ? (
                 <AsyncState message="No knowledge points are available for this chapter yet." />

@@ -8,6 +8,9 @@ import com.frenchmentor.course.CourseRepository;
 import com.frenchmentor.course.CourseStatus;
 import com.frenchmentor.knowledge.DocumentChunkRepository;
 import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
+import com.frenchmentor.practice.EvaluationRepository;
+import com.frenchmentor.practice.PracticeMessageRepository;
+import com.frenchmentor.practice.PracticeSessionRepository;
 import com.frenchmentor.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,11 +63,23 @@ class TutorControllerTests {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private EvaluationRepository evaluationRepository;
+
+    @Autowired
+    private PracticeMessageRepository practiceMessageRepository;
+
+    @Autowired
+    private PracticeSessionRepository practiceSessionRepository;
+
     private Course course;
     private Chapter chapter;
 
     @BeforeEach
     void setUp() {
+        evaluationRepository.deleteAll();
+        practiceMessageRepository.deleteAll();
+        practiceSessionRepository.deleteAll();
         messageRepository.deleteAll();
         conversationRepository.deleteAll();
         chunkRepository.deleteAll();
