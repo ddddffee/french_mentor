@@ -6,4 +6,8 @@ import java.util.Optional;
 
 public interface PracticeSessionRepository extends JpaRepository<PracticeSession, Long> {
     Optional<PracticeSession> findByIdAndUserId(Long id, Long userId);
+
+    long countByCourseId(Long courseId);
+
+    long countByChapterId(Long chapterId);
 }

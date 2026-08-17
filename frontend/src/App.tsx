@@ -1,6 +1,9 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { AppErrorBoundary } from "./components/AppErrorBoundary";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
+import { AdminCourseEditPage } from "./pages/AdminCourseEditPage";
+import { AdminCoursesPage } from "./pages/AdminCoursesPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminDocumentsPage } from "./pages/AdminDocumentsPage";
 import { AITutorPage } from "./pages/AITutorPage";
 import { ChapterDetailPage } from "./pages/ChapterDetailPage";
@@ -36,7 +39,7 @@ export function App() {
           <Link to="/tutor">Tutor</Link>
           <Link to="/scenarios">Practice</Link>
           <Link to="/learning-records">Records</Link>
-          <Link to="/admin/documents">Documents</Link>
+          {user?.role === "ADMIN" && <Link to="/admin">Admin</Link>}
           <Link to="/health">Health</Link>
         </nav>
       </header>
@@ -121,6 +124,30 @@ export function App() {
             element={
               <ProtectedRoute>
                 <LearningDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <ProtectedRoute>
+                <AdminCoursesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses/:courseId/edit"
+            element={
+              <ProtectedRoute>
+                <AdminCourseEditPage />
               </ProtectedRoute>
             }
           />

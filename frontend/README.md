@@ -110,4 +110,20 @@ Verified:
 3. `docker compose -f infra/docker-compose.yml build frontend`.
 4. SPA HTTP checks for `/` and `/tutor`.
 
-Note: native Windows `npm run build` is blocked by local Vite/esbuild `spawn EPERM`; Docker Compose performs the same production frontend build successfully.
+## Phase 9 Scope
+
+Implemented in Phase 9:
+
+1. `/admin` dashboard for ADMIN users.
+2. `/admin/courses` course creation, listing, and delete actions.
+3. `/admin/courses/:courseId/edit` course editing, chapter maintenance, and knowledge point maintenance.
+4. `/admin/documents` now checks ADMIN role before loading admin APIs.
+5. Header and Home page expose Admin entry only for ADMIN users.
+
+Verified:
+
+1. `npm run lint`.
+2. `npx tsc -b`.
+3. `npm run build`.
+
+Note: native Windows `npm run build` passed during the latest Phase 9 verification.

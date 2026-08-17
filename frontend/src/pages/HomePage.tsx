@@ -101,6 +101,13 @@ export function HomePage() {
           <strong>Review completed practice</strong>
           <p>Open summaries, scores, and mistake details from previous sessions.</p>
         </Link>
+        {currentUser?.role === "ADMIN" && (
+          <Link className="flow-card" to="/admin">
+            <span>Admin</span>
+            <strong>Maintain courses and documents</strong>
+            <p>Manage course structure, knowledge points, and document processing.</p>
+          </Link>
+        )}
       </div>
     </section>
   );

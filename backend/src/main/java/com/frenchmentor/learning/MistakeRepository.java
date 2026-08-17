@@ -7,4 +7,5 @@ import java.util.List;
 public interface MistakeRepository extends JpaRepository<Mistake, Long> {
     List<Mistake> findByUserIdOrderByCreatedAtDesc(Long userId);
     List<Mistake> findByLearningRecordIdOrderByCreatedAtAsc(Long learningRecordId);
+    long countByKnowledgePointId(Long knowledgePointId);
 }

@@ -24,7 +24,7 @@ AI Evaluation
 
 ## Current Status
 
-当前状态：Phase 0-5 已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector/Tutor 迁移、RAG/Tutor API smoke test 和 full Docker Compose startup 均已通过。
+当前状态：Phase 0-10 已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector/Tutor 迁移、RAG/Tutor/Admin API smoke test、统一测试脚本和 full Docker Compose startup 均已通过。
 
 开发前请阅读：
 
@@ -367,4 +367,88 @@ scripts\smoke-test.ps1 -> PASS
 GET http://localhost:5173/ and /tutor -> 200
 ```
 
-Local limitation: native Windows `npm run build` reaches TypeScript successfully but Vite/esbuild fails with `spawn EPERM`; Docker Compose remains the verified production frontend build path.
+Local note: native Windows `npm run build` passed in the latest Phase 9 verification.
+
+## Phase 9 Admin Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `/api/v1/admin/**` now requires `ADMIN` role; non-admin users receive `FORBIDDEN`.
+2. Admin course APIs cover list, detail, create, update, delete, chapter maintenance, and knowledge point maintenance.
+3. Admin deletion guards reject destructive deletes when related chapters, documents, practice sessions, learning records, or mistakes exist.
+4. Existing Admin Documents APIs are now protected by the same ADMIN gate.
+5. Frontend `/admin`, `/admin/courses`, `/admin/courses/:courseId/edit`, and `/admin/documents` provide admin-only management flows.
+6. No database migration was required because the existing course schema already includes the needed fields.
+
+Minimum demo path:
+
+```text
+Login as an ADMIN user
+Open Home -> Admin -> Courses
+Create a course
+Open Edit
+Create a chapter
+Select the chapter and add a knowledge point
+Open Admin -> Documents
+Upload a document and confirm processing status
+Login as a LEARNER and confirm /admin shows Admin access is required
+```
+
+API smoke path:
+
+```text
+GET /api/v1/admin/courses as LEARNER -> FORBIDDEN
+POST /api/v1/admin/courses as ADMIN -> course detail
+POST /api/v1/admin/courses/{id}/chapters as ADMIN -> chapter
+POST /api/v1/admin/chapters/{id}/knowledge-points as ADMIN -> knowledge point
+DELETE /api/v1/admin/courses/{id} with related chapters -> VALIDATION_ERROR
+```
+
+Validation:
+
+```text
+Backend Maven tests in Docker -> PASS
+npm run lint -> PASS
+npx tsc -b -> PASS
+npm run build -> PASS
+docker compose -f infra/docker-compose.yml up -d --build -> PASS
+scripts\smoke-test.ps1 -> PASS
+GET http://localhost:5173/admin and /admin/courses -> 200
+```
+
+## Phase 10 System Testing Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `scripts/test-all.ps1` provides one-command core verification.
+2. `scripts/api-smoke-test.ps1` provides real HTTP smoke coverage for the running Compose stack.
+3. API smoke covers Auth, Course, Admin authorization and CRUD, Document upload, Embedding, RAG, Tutor, Practice, Learning Records, Mistakes, and frontend SPA routes.
+4. `docs/测试执行记录.md` records the Phase 10 command scope, result, and known limitations.
+
+Minimum demo path:
+
+```text
+docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
+.\scripts\api-smoke-test.ps1
+```
+
+Full validation:
+
+```powershell
+.\scripts\test-all.ps1
+```
+
+Verified result:
+
+```text
+Backend Maven tests in Docker -> PASS
+Frontend lint -> PASS
+Frontend production build -> PASS
+Docker Compose startup -> PASS
+Health smoke test -> PASS
+API smoke test -> PASS
+```

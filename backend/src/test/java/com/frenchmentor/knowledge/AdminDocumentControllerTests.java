@@ -13,7 +13,10 @@ import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
 import com.frenchmentor.tutor.ConversationRepository;
 import com.frenchmentor.tutor.MessageRepository;
+import com.frenchmentor.auth.JwtService;
+import com.frenchmentor.user.User;
 import com.frenchmentor.user.UserRepository;
+import com.frenchmentor.user.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -81,6 +85,12 @@ class AdminDocumentControllerTests {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtService jwtService;
+
     private Course course;
     private Chapter chapter;
 
@@ -123,8 +133,16 @@ class AdminDocumentControllerTests {
     }
 
     @Test
+    void adminDocumentsRejectLearnerUser() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/documents")
+                        .header("Authorization", "Bearer " + createToken("learner", "learner@example.com", UserRole.LEARNER)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error.code").value("FORBIDDEN"));
+    }
+
+    @Test
     void uploadMarkdownCreatesDocumentAndOrderedChunks() throws Exception {
-        String token = registerAndGetToken();
+        String token = createToken("kb_admin", "kb-admin@example.com", UserRole.ADMIN);
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "lesson.md",
@@ -154,7 +172,7 @@ class AdminDocumentControllerTests {
 
     @Test
     void listStatusReprocessAndDeleteDocument() throws Exception {
-        String token = registerAndGetToken();
+        String token = createToken("kb_admin", "kb-admin@example.com", UserRole.ADMIN);
         Long documentId = uploadText(token);
 
         mockMvc.perform(get("/api/v1/admin/documents")
@@ -195,7 +213,7 @@ class AdminDocumentControllerTests {
         mockMvc.perform(multipart("/api/v1/admin/documents")
                         .file(file)
                         .param("courseId", course.getId().toString())
-                        .header("Authorization", "Bearer " + registerAndGetToken()))
+                        .header("Authorization", "Bearer " + createToken("kb_admin", "kb-admin@example.com", UserRole.ADMIN)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
@@ -212,7 +230,7 @@ class AdminDocumentControllerTests {
         mockMvc.perform(multipart("/api/v1/admin/documents")
                         .file(file)
                         .param("courseId", course.getId().toString())
-                        .header("Authorization", "Bearer " + registerAndGetToken()))
+                        .header("Authorization", "Bearer " + createToken("kb_admin", "kb-admin@example.com", UserRole.ADMIN)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("FAILED"))
                 .andExpect(jsonPath("$.data.errorMessage").isString())
@@ -237,32 +255,13 @@ class AdminDocumentControllerTests {
         return objectMapper.readTree(response).path("data").path("id").asLong();
     }
 
-    private String registerAndGetToken() throws Exception {
-        String response = mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsBytes(Map.of(
-                                "username", "kb_learner",
-                                "email", "kb@example.com",
-                                "password", "password123"
-                        ))))
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        if (objectMapper.readTree(response).path("success").asBoolean()) {
-            return objectMapper.readTree(response).path("data").path("token").asText();
-        }
-
-        String loginResponse = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsBytes(Map.of(
-                                "email", "kb@example.com",
-                                "password", "password123"
-                        ))))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-        return objectMapper.readTree(loginResponse).path("data").path("token").asText();
+    private String createToken(String username, String email, UserRole role) {
+        User user = new User();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode("password123"));
+        user.setRole(role);
+        user.setLevel("A1");
+        return jwtService.generateToken(userRepository.save(user));
     }
 }

@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface ChapterRepository extends JpaRepository<Chapter, Long> {
     List<Chapter> findByCourseIdOrderBySortOrderAsc(Long courseId);
+
+    long countByCourseId(Long courseId);
 }

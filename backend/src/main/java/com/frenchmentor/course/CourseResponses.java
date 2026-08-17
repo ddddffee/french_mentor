@@ -7,7 +7,7 @@ public final class CourseResponses {
     }
 
     public record CourseSummary(Long id, String code, String title, String level, String description, String status) {
-        static CourseSummary from(Course course) {
+        public static CourseSummary from(Course course) {
             return new CourseSummary(
                     course.getId(),
                     course.getCode(),
@@ -28,7 +28,7 @@ public final class CourseResponses {
             String status,
             List<ChapterSummary> chapters
     ) {
-        static CourseDetail from(Course course, List<Chapter> chapters) {
+        public static CourseDetail from(Course course, List<Chapter> chapters) {
             return new CourseDetail(
                     course.getId(),
                     course.getCode(),
@@ -42,7 +42,7 @@ public final class CourseResponses {
     }
 
     public record ChapterSummary(Long id, Long courseId, String title, String description, Integer sortOrder) {
-        static ChapterSummary from(Chapter chapter) {
+        public static ChapterSummary from(Chapter chapter) {
             return new ChapterSummary(
                     chapter.getId(),
                     chapter.getCourse().getId(),
@@ -61,7 +61,7 @@ public final class CourseResponses {
             Integer sortOrder,
             List<KnowledgePointSummary> knowledgePoints
     ) {
-        static ChapterDetail from(Chapter chapter, List<KnowledgePoint> knowledgePoints) {
+        public static ChapterDetail from(Chapter chapter, List<KnowledgePoint> knowledgePoints) {
             return new ChapterDetail(
                     chapter.getId(),
                     CourseSummary.from(chapter.getCourse()),
@@ -74,7 +74,7 @@ public final class CourseResponses {
     }
 
     public record KnowledgePointSummary(Long id, Long chapterId, String code, String title, String type, String description) {
-        static KnowledgePointSummary from(KnowledgePoint knowledgePoint) {
+        public static KnowledgePointSummary from(KnowledgePoint knowledgePoint) {
             return new KnowledgePointSummary(
                     knowledgePoint.getId(),
                     knowledgePoint.getChapter().getId(),

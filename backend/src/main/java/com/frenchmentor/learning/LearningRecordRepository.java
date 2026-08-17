@@ -9,4 +9,6 @@ public interface LearningRecordRepository extends JpaRepository<LearningRecord, 
     List<LearningRecord> findByUserIdOrderByCreatedAtDesc(Long userId);
     Optional<LearningRecord> findByIdAndUserId(Long id, Long userId);
     Optional<LearningRecord> findByPracticeSessionId(Long practiceSessionId);
+    long countByCourseId(Long courseId);
+    long countByChapterId(Long chapterId);
 }

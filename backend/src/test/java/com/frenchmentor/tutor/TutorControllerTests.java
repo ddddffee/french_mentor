@@ -13,7 +13,10 @@ import com.frenchmentor.learning.MistakeRepository;
 import com.frenchmentor.practice.EvaluationRepository;
 import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
+import com.frenchmentor.auth.JwtService;
+import com.frenchmentor.user.User;
 import com.frenchmentor.user.UserRepository;
+import com.frenchmentor.user.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +24,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -64,6 +68,12 @@ class TutorControllerTests {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private EvaluationRepository evaluationRepository;
@@ -126,8 +136,9 @@ class TutorControllerTests {
     @Test
     void createConversationSendMessageAndFetchHistory() throws Exception {
         String token = registerAndGetToken("tutor_learner", "tutor@example.com");
-        Long documentId = uploadText(token, "How do I introduce my name?");
-        embed(token, documentId);
+        String adminToken = createToken("tutor_admin", "tutor-admin@example.com", UserRole.ADMIN);
+        Long documentId = uploadText(adminToken, "How do I introduce my name?");
+        embed(adminToken, documentId);
 
         Long conversationId = createConversation(token);
 
@@ -230,5 +241,15 @@ class TutorControllerTests {
                 .getResponse()
                 .getContentAsString();
         return objectMapper.readTree(response).path("data").path("token").asText();
+    }
+
+    private String createToken(String username, String email, UserRole role) {
+        User user = new User();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode("password123"));
+        user.setRole(role);
+        user.setLevel("A1");
+        return jwtService.generateToken(userRepository.save(user));
     }
 }

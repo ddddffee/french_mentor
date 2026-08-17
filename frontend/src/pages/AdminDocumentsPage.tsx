@@ -10,14 +10,17 @@ import {
 import { fetchCourse, fetchCourses } from "../api/course";
 import { DocumentStatusBadge } from "../features/admin/documents/DocumentStatusBadge";
 import { AsyncState } from "../features/course/AsyncState";
+import { useAuthStore } from "../stores/authStore";
 
 export function AdminDocumentsPage() {
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
   const [courseId, setCourseId] = useState("");
   const [chapterId, setChapterId] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
   const coursesQuery = useQuery({
+    enabled: user?.role === "ADMIN",
     queryKey: ["courses"],
     queryFn: fetchCourses,
     retry: false
@@ -29,6 +32,7 @@ export function AdminDocumentsPage() {
     retry: false
   });
   const documentsQuery = useQuery({
+    enabled: user?.role === "ADMIN",
     queryKey: ["admin-documents"],
     queryFn: fetchAdminDocuments,
     retry: false
@@ -71,6 +75,17 @@ export function AdminDocumentsPage() {
   function handleCourseChange(event: ChangeEvent<HTMLSelectElement>) {
     setCourseId(event.target.value);
     setChapterId("");
+  }
+
+  if (user?.role !== "ADMIN") {
+    return (
+      <section className="page-stack">
+        <div className="panel">
+          <h2>Admin Documents</h2>
+          <p className="status error">Admin access is required.</p>
+        </div>
+      </section>
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

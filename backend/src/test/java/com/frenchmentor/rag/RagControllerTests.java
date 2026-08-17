@@ -15,7 +15,10 @@ import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
 import com.frenchmentor.tutor.ConversationRepository;
 import com.frenchmentor.tutor.MessageRepository;
+import com.frenchmentor.auth.JwtService;
+import com.frenchmentor.user.User;
 import com.frenchmentor.user.UserRepository;
+import com.frenchmentor.user.UserRole;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +26,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -81,6 +85,12 @@ class RagControllerTests {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     private Course course;
     private Chapter grammarChapter;
     private Chapter cultureChapter;
@@ -115,10 +125,11 @@ class RagControllerTests {
     @Test
     void embedDocumentGeneratesChunkEmbeddings() throws Exception {
         String token = registerAndGetToken();
-        Long documentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+        String adminToken = createToken("rag_admin", "rag-admin@example.com", UserRole.ADMIN);
+        Long documentId = uploadText(adminToken, grammarChapter, "passe compose uses avoir and etre auxiliaries");
 
         mockMvc.perform(post("/api/v1/admin/documents/{id}/embed", documentId)
-                        .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.documentId").value(documentId))
                 .andExpect(jsonPath("$.data.chunkCount").value(1))
@@ -131,10 +142,11 @@ class RagControllerTests {
     @Test
     void ragSearchReturnsSourcesWithCourseAndChapterFilter() throws Exception {
         String token = registerAndGetToken();
-        Long grammarDocumentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
-        Long cultureDocumentId = uploadText(token, cultureChapter, "bonjour is a greeting used in daily culture");
-        embed(token, grammarDocumentId);
-        embed(token, cultureDocumentId);
+        String adminToken = createToken("rag_admin", "rag-admin@example.com", UserRole.ADMIN);
+        Long grammarDocumentId = uploadText(adminToken, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+        Long cultureDocumentId = uploadText(adminToken, cultureChapter, "bonjour is a greeting used in daily culture");
+        embed(adminToken, grammarDocumentId);
+        embed(adminToken, cultureDocumentId);
 
         mockMvc.perform(post("/api/v1/rag/search")
                         .header("Authorization", "Bearer " + token)
@@ -156,8 +168,9 @@ class RagControllerTests {
     @Test
     void highSimilarityThresholdReturnsNoEvidence() throws Exception {
         String token = registerAndGetToken();
-        Long documentId = uploadText(token, grammarChapter, "passe compose uses avoir and etre auxiliaries");
-        embed(token, documentId);
+        String adminToken = createToken("rag_admin", "rag-admin@example.com", UserRole.ADMIN);
+        Long documentId = uploadText(adminToken, grammarChapter, "passe compose uses avoir and etre auxiliaries");
+        embed(adminToken, documentId);
 
         mockMvc.perform(post("/api/v1/rag/search")
                         .header("Authorization", "Bearer " + token)
@@ -246,5 +259,15 @@ class RagControllerTests {
                 .getResponse()
                 .getContentAsString();
         return objectMapper.readTree(loginResponse).path("data").path("token").asText();
+    }
+
+    private String createToken(String username, String email, UserRole role) {
+        User user = new User();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPasswordHash(passwordEncoder.encode("password123"));
+        user.setRole(role);
+        user.setLevel("A1");
+        return jwtService.generateToken(userRepository.save(user));
     }
 }

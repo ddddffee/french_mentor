@@ -9,3 +9,30 @@ Project utility scripts.
 ```powershell
 .\scripts\smoke-test.ps1
 ```
+
+## Phase 10
+
+`api-smoke-test.ps1` verifies a running Docker Compose stack through real HTTP calls:
+
+```powershell
+.\scripts\api-smoke-test.ps1
+```
+
+It covers Health, Auth, Course, Admin, Knowledge Base, RAG, Tutor, Practice, Learning, and frontend SPA routes.
+
+`test-all.ps1` runs the local core verification suite:
+
+```powershell
+.\scripts\test-all.ps1
+```
+
+It executes backend Maven tests in Docker, frontend lint, frontend production build, Docker Compose startup, health smoke, and API smoke.
+
+Useful options:
+
+```powershell
+.\scripts\test-all.ps1 -SkipDockerBuild
+.\scripts\test-all.ps1 -SkipApiSmoke
+```
+
+Note: `api-smoke-test.ps1` promotes a fresh local test user to `ADMIN` through the Compose PostgreSQL container because public registration intentionally creates `LEARNER` users only.

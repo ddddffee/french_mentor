@@ -441,6 +441,49 @@ main {
   margin-top: 20px;
 }
 
+.admin-form {
+  align-items: end;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
+  margin-top: 18px;
+}
+
+.wide-field {
+  grid-column: span 2;
+}
+
+.admin-row-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-row {
+  align-items: center;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto auto;
+  padding: 14px;
+}
+
+.admin-row-active {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.admin-row > div {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-row span {
+  color: #64748b;
+  font-size: 13px;
+}
+
 .document-list {
   display: grid;
   gap: 12px;
@@ -690,6 +733,8 @@ main {
   }
 
   .knowledge-row,
+  .admin-form,
+  .admin-row,
   .document-form,
   .document-row,
   .result-grid,
