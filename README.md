@@ -2,7 +2,7 @@
 
 FrenchMentor AI 是一个面向法语学习者的 AI 学习平台，提供课程学习、知识库检索、AI Tutor 对话、情景练习、学习记录和管理员内容管理能力。
 
-项目已完成 Phase 0-14，包含前后端实现、数据库迁移、RAG 检索、AI 交互、自动化测试、Docker Compose 部署和演示数据。
+项目已完成包含前后端实现、数据库迁移、RAG 检索、AI 交互、自动化测试、Docker Compose 部署和演示数据。
 
 ## 功能
 
@@ -17,16 +17,24 @@ FrenchMentor AI 是一个面向法语学习者的 AI 学习平台，提供课程
 - 后端 API 未连接时的前端 Mock 演示数据
 - Docker Compose 一键启动完整系统
 
+![1786980072386](image/README/1786980072386.png)
+
+![1786980100941](image/README/1786980100941.png)
+
+![1786980131197](image/README/1786980131197.png)
+
+![1786980146298](image/README/1786980146298.png)
+
 ## 技术栈
 
-| 模块 | 技术 |
-| --- | --- |
-| 后端 | Java 21、Spring Boot 3、Maven、Spring Security、JWT |
-| 数据库 | PostgreSQL 16、PGVector、Flyway |
-| 缓存 | Redis 7 |
-| AI/RAG | LangChain4j、Qwen、向量检索、Mock Provider |
-| 前端 | React、TypeScript、Vite、React Router、TanStack Query、Zustand |
-| 部署 | Docker、Docker Compose、Nginx |
+| 模块   | 技术                                                           |
+| ------ | -------------------------------------------------------------- |
+| 后端   | Java 21、Spring Boot 3、Maven、Spring Security、JWT            |
+| 数据库 | PostgreSQL 16、PGVector、Flyway                                |
+| 缓存   | Redis 7                                                        |
+| AI/RAG | LangChain4j、Qwen、向量检索、Mock Provider                     |
+| 前端   | React、TypeScript、Vite、React Router、TanStack Query、Zustand |
+| 部署   | Docker、Docker Compose、Nginx                                  |
 
 ## 快速启动
 
@@ -39,11 +47,11 @@ FrenchMentor AI 是一个面向法语学习者的 AI 学习平台，提供课程
 
 ### 启动完整系统
 
-~~~powershell
+```powershell
 git clone <你的 GitHub 仓库地址>
 cd RAG项目
 docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
-~~~
+```
 
 启动后访问：
 
@@ -53,15 +61,15 @@ docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
 
 查看服务：
 
-~~~powershell
+```powershell
 docker compose -f infra/docker-compose.yml ps
-~~~
+```
 
 停止服务：
 
-~~~powershell
+```powershell
 docker compose -f infra/docker-compose.yml --env-file .env.example down
-~~~
+```
 
 ## 登录方式
 
@@ -79,40 +87,40 @@ Demo 管理员身份为 demo_admin，不需要输入密码。后端 API 未连�
 
 先在注册页面注册账号，例如用户名为 admin。然后在项目目录执行：
 
-~~~powershell
+```powershell
 docker exec frenchmentor-postgres psql -U frenchmentor -d frenchmentor -c "UPDATE users SET role = 'ADMIN' WHERE username = 'admin';"
-~~~
+```
 
 也可以根据邮箱设置管理员权限：
 
-~~~powershell
+```powershell
 docker exec frenchmentor-postgres psql -U frenchmentor -d frenchmentor -c "UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.com';"
-~~~
+```
 
 修改权限后退出当前账号，再用原账号密码重新登录。重新登录是必要的，因为 JWT 中保存了登录时的角色信息。
 
 管理员入口：
 
-~~~text
+```text
 http://localhost:5173/admin
-~~~
+```
 
 ## 本地开发
 
 ### 后端
 
-~~~powershell
+```powershell
 cd backend
 ./mvnw.cmd spring-boot:run
-~~~
+```
 
 ### 前端
 
-~~~powershell
+```powershell
 cd frontend
 npm ci
 npm run dev
-~~~
+```
 
 前端默认地址为 http://localhost:5173，API 地址由 VITE_API_BASE_URL 配置，默认值为 /api/v1。
 
@@ -120,12 +128,12 @@ npm run dev
 
 项目提供 .env.example 作为本地开发配置，默认使用 Mock AI Provider，不需要 Qwen API Key 即可运行基础功能。
 
-~~~dotenv
+```dotenv
 CHAT_PROVIDER=mock
 EMBEDDING_PROVIDER=mock
 QWEN_API_KEY=
 VITE_ENABLE_DEMO_FALLBACK=true
-~~~
+```
 
 接入真实 Qwen 服务时，在本地配置 QWEN_API_KEY，不要将真实密钥提交到 GitHub。生产配置 .env.production.example 默认关闭 Demo fallback。
 
@@ -133,9 +141,9 @@ VITE_ENABLE_DEMO_FALLBACK=true
 
 数据库迁移位于：
 
-~~~text
+```text
 backend/src/main/resources/db/migration
-~~~
+```
 
 Flyway 会自动执行迁移。V9__demo_content_seed.sql 为本地演示补充课程、章节、知识点、文档和文档分块数据。
 
@@ -149,7 +157,7 @@ Flyway 会自动执行迁移。V9__demo_content_seed.sql 为本地演示补充�
 
 ## 项目结构
 
-~~~text
+```text
 RAG项目/
 ├── backend/                  # Spring Boot 后端
 │   ├── src/main/java/        # 业务模块、API、鉴权和 RAG 服务
@@ -160,29 +168,29 @@ RAG项目/
 ├── scripts/                  # 测试、API 冒烟、RAG 评估和部署脚本
 ├── docs/                     # 产品、设计、测试和部署文档
 └── storage/documents/        # 本地文档存储目录
-~~~
+```
 
 ## 测试与验证
 
 统一执行：
 
-~~~powershell
+```powershell
 .\\scripts\\test-all.ps1
-~~~
+```
 
 其他验证命令：
 
-~~~powershell
+```powershell
 .\\scripts\\api-smoke-test.ps1
 .\\scripts\\run-rag-eval.ps1
 .\\scripts\\deploy-smoke-test.ps1
-~~~
+```
 
 生产配置检查：
 
-~~~powershell
+```powershell
 docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.production.example config
-~~~
+```
 
 ## 主要 API
 
@@ -217,4 +225,4 @@ docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --en
 
 ## License
 
-本项目用于学习、研究和课程项目展示。正式开源前请根据实际需要补充 License 文件。
+本项目用于学习、研究和课程项目展示。
