@@ -1,583 +1,226 @@
 # FrenchMentor AI
 
-FrenchMentor AI 是一个面向法语学习者的课程同步 + AI 引导式学习平台。
+FrenchMentor AI 是一个面向法语学习者的 AI 学习平台，提供课程学习、知识库检索、AI Tutor 对话、情景练习、学习记录和管理员内容管理能力。
 
-项目核心链路：
+项目当前已完成 Phase 0-14，包含前后端实现、数据库迁移、RAG 检索、AI 交互、测试脚本、Docker Compose 部署模拟和演示数据。
 
-```text
-Course Context
-  ↓
-Knowledge Base
-  ↓
-RAG
-  ↓
-AI Tutor
-  ↓
-Agent Practice
-  ↓
-Structured Evaluation
-  ↓
-Learning Record
-  ↓
-AI Evaluation
-```
+## 功能概览
 
-## Current Status
+- 用户注册、登录、退出和 JWT 会话恢复
+- 法语课程、章节和知识点浏览
+- 文档上传、解析、分块和向量化
+- 基于 PostgreSQL + PGVector 的 RAG 检索
+- AI Tutor：根据知识库内容回答法语学习问题
+- Agent Practice：旅行、点餐、租房等情景对话练习
+- 学习记录、练习总结和错题展示
+- 管理员课程、章节、知识点和文档管理
+- API 未连接时的前端演示 Mock 数据
+- Docker Compose 一键启动 PostgreSQL、Redis、后端和前端
 
-Final verified status: Phase 0-14 completed. Backend tests, frontend lint/build, Docker Compose startup, health smoke, API smoke, AI evaluation scripts, optimization records, production simulation config, deployment smoke, and final demo documentation have been verified.
+## 技术栈
 
-当前状态：Phase 0-10 已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector/Tutor 迁移、RAG/Tutor/Admin API smoke test、统一测试脚本和 full Docker Compose startup 均已通过。
+| 模块 | 技术 |
+| --- | --- |
+| 后端 | Java 21、Spring Boot 3、Maven、Spring Security、JWT |
+| 数据库 | PostgreSQL 16、PGVector、Flyway |
+| 缓存 | Redis 7 |
+| AI/RAG | LangChain4j、Qwen、向量检索、可配置 Mock Provider |
+| 前端 | React、TypeScript、Vite、React Router、TanStack Query、Zustand |
+| 部署 | Docker、Docker Compose、Nginx |
 
-开发前请阅读：
+## 快速开始
 
-1. `AGENTS.md`
-2. `docs/01-需求分析.md`
-3. `docs/17-开发阶段计划.md`
-4. `docs/99-设计一致性检查.md`
+### 环境要求
 
-## Planned Stack
+- Docker Desktop
+- Docker Compose
+- Node.js 20+（仅进行前端本地开发时需要）
+- Java 21 和 Maven（仅进行后端本地开发时需要）
 
-Backend:
+### 1. 获取项目
 
-1. Java 21
-2. Spring Boot 3
-3. Maven
-4. PostgreSQL + PGVector
-5. Redis
-6. Flyway
-7. LangChain4j
-8. Qwen
+\`\`\`powershell
+git clone <你的 GitHub 仓库地址>
+cd RAG项目
+\`\`\`
 
-Frontend:
+### 2. 启动完整系统
 
-1. React
-2. TypeScript
-3. Vite
-4. React Router
-5. TanStack Query
-6. Zustand
+项目提供了本地示例配置，不包含真实 API Key：
 
-Infrastructure:
-
-1. Docker Compose
-2. PostgreSQL
-3. Redis
-
-## Phase 0 Structure
-
-```text
-backend/      Spring Boot backend skeleton
-frontend/     React + Vite frontend skeleton
-infra/        Docker Compose and PostgreSQL initialization
-scripts/      Local utility scripts
-datasets/     Course, RAG, and Agent datasets
-experiments/  RAG and Agent experiment outputs
-prompts/      Prompt templates
-docs/         Product, architecture, API, testing, and phase docs
-```
-
-## Local Commands
-
-Start local stack:
-
-```powershell
+\`\`\`powershell
 docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
-```
+\`\`\`
 
-Run full core verification:
+启动完成后访问：
 
-```powershell
-.\scripts\test-all.ps1
-```
+- 前端：http://localhost:5173
+- 后端健康检查：http://localhost:8080/api/v1/health
+- 管理后台：http://localhost:5173/admin
 
-Run deployment smoke:
+查看服务状态：
 
-```powershell
-.\scripts\deploy-smoke-test.ps1
-```
+\`\`\`powershell
+docker compose -f infra/docker-compose.yml ps
+\`\`\`
 
-Run AI evaluation:
+停止服务：
 
-```powershell
-.\scripts\run-rag-eval.ps1
-.\scripts\run-agent-eval.ps1
-```
+\`\`\`powershell
+docker compose -f infra/docker-compose.yml --env-file .env.example down
+\`\`\`
 
-Final demo and acceptance docs:
+## 登录方式
 
-```text
-docs/DEMO.md
-docs/ROADMAP.md
-docs/最终验收报告.md
-```
+### 演示模式
 
-## Phase 1 Authentication Status
+打开 http://localhost:5173/login，点击 \`Enter demo workspace\`，即可进入演示管理员工作区。
 
-Current verified status: `PASS`.
+演示管理员身份为 \`demo_admin\`，演示模式不需要输入密码。当前端无法连接后端 API 时，课程、AI Tutor、情景练习、学习记录和管理员只读列表会使用本地 Mock 数据。
 
-Implemented:
+### 真实用户注册
 
-1. `users` schema migration with unique `username` and `email`.
-2. BCrypt password storage.
-3. Stateless JWT auth with `JWT_SECRET` and `JWT_EXPIRATION_SECONDS`.
-4. Auth APIs: register, login, logout, and current user.
-5. Frontend login/register pages, protected home route, session restore, and logout.
+打开 http://localhost:5173/register，填写用户名、邮箱和密码。普通注册用户默认角色为 \`LEARNER\`，可以使用课程学习、Tutor 和练习功能，但不能访问管理员接口。
 
-Minimum demo path:
+### 创建真实管理员
 
-```text
-Open http://localhost:5173/register
-Register a learner
-Confirm the app lands on the protected home page
-Refresh the page and confirm the session is restored
-Use Logout and confirm the app returns to /login
-```
+先在注册页创建账号，例如用户名为 \`admin\`，然后在项目目录的 PowerShell 中执行：
 
-API smoke path:
+\`\`\`powershell
+docker exec frenchmentor-postgres psql -U frenchmentor -d frenchmentor -c "UPDATE users SET role = 'ADMIN' WHERE username = 'admin';"
+\`\`\`
 
-```text
-POST /api/v1/auth/register -> token + user
-GET /api/v1/auth/me with Bearer token -> current user without password hash
-POST /api/v1/auth/logout with Bearer token -> OK
-```
+也可以根据邮箱提升权限：
 
-## Phase 2 Course Vertical Slice Status
+\`\`\`powershell
+docker exec frenchmentor-postgres psql -U frenchmentor -d frenchmentor -c "UPDATE users SET role = 'ADMIN' WHERE email = 'admin@example.com';"
+\`\`\`
 
-Current verified status: `PASS`.
+执行后退出当前会话，再使用原账号密码重新登录。重新登录是必要的，因为 JWT 中保存了登录时的角色信息。管理员入口为 http://localhost:5173/admin。
 
-Implemented:
+## 本地开发
 
-1. `courses`, `chapters`, and `knowledge_points` schema migration.
-2. Demo seed data: one A1 course, two chapters, and three knowledge points.
-3. Authenticated course APIs: course list, course detail, course chapters, and chapter detail.
-4. Frontend pages: `/courses`, `/courses/:courseId`, and `/chapters/:chapterId`.
-5. Loading, empty, error, and success states for course browsing pages.
+### 后端
 
-Minimum demo path:
-
-```text
-Register or login
-Open http://localhost:5173/courses
-Open French A1 Foundations
-Open Greetings and Introductions
-Confirm knowledge points are shown
-```
-
-API smoke path:
-
-```text
-GET /api/v1/courses with Bearer token -> course list
-GET /api/v1/courses/{id} with Bearer token -> course + chapters
-GET /api/v1/courses/{id}/chapters with Bearer token -> chapters
-GET /api/v1/chapters/{id} with Bearer token -> chapter + knowledge points
-```
-
-## Phase 3 Knowledge Base Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `documents` and `document_chunks` schema migration.
-2. Markdown, TXT, and PDF parsing.
-3. Text normalization and chunking with `chunkSize=800` and `chunkOverlap=120`.
-4. Document metadata with `courseId`, `chapterId`, `documentId`, `page`, `section`, and `language`.
-5. Admin document APIs for upload, list, status, delete, and reprocess.
-6. Frontend `/admin/documents` page for upload, status, chunk counts, reprocess, and delete.
-
-Minimum demo path:
-
-```text
-Register or login
-Open http://localhost:5173/admin/documents
-Select a course and optional chapter
-Upload a Markdown, TXT, or PDF file
-Confirm status COMPLETED and chunk count > 0
-Click Reprocess and confirm status remains COMPLETED
-```
-
-AI status:
-
-```text
-Phase 3 does not call embedding or chat models.
-Embedding and vector retrieval start in Phase 4.
-```
-
-## Phase 4 RAG Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `document_chunks.embedding` is constrained to `vector(1024)` with PGVector HNSW cosine index.
-2. Chunk embedding metadata: `embedding_status` and `embedding_model`.
-3. Configurable embedding provider: local deterministic `mock` by default, Qwen-compatible embedding via `EMBEDDING_PROVIDER=qwen`.
-4. Admin embed API: `POST /api/v1/admin/documents/{id}/embed`.
-5. RAG search API: `POST /api/v1/rag/search`.
-6. Retrieval uses `courseId` and optional `chapterId` metadata filter, `topK`, and `similarityThreshold`.
-7. Search responses return `chunks`, `sources`, `similarity`, and `noEvidence`.
-8. Frontend `/admin/documents` shows embedded chunk counts and provides an Embed action.
-
-Minimum demo path:
-
-```text
-Register or login
-Open http://localhost:5173/admin/documents
-Upload a Markdown, TXT, or PDF file
-Click Embed and confirm embedded count matches chunk count
-POST /api/v1/rag/search with courseId, optional chapterId, and a question
-Confirm sources are returned, or noEvidence=true when below threshold
-```
-
-API smoke path:
-
-```text
-POST /api/v1/admin/documents/{id}/embed with Bearer token -> embeddedChunkCount
-POST /api/v1/rag/search with Bearer token -> chunks + sources + noEvidence
-```
-
-## Phase 5 AI Tutor Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `conversations` and `messages` schema migration.
-2. Authenticated Tutor APIs for creating conversation, fetching history, and sending messages.
-3. Chat model abstraction with local deterministic mock by default and Qwen-compatible chat provider by configuration.
-4. Tutor responses use RAG retrieval and return source citations.
-5. No-evidence answers avoid unsupported course claims.
-6. Frontend `/tutor?courseId=&chapterId=` page with message list, input, loading/error states, and source citations.
-7. Chapter detail page links into AI Tutor with course and chapter context.
-
-Minimum demo path:
-
-```text
-Register or login
-Upload and embed a document in /admin/documents
-Open a chapter and click Open Tutor
-Ask a question covered by the embedded document
-Confirm the answer and source citations are shown
-Ask an unrelated question and confirm the answer says course evidence is missing
-```
-
-API smoke path:
-
-```text
-POST /api/v1/tutor/conversations -> conversation id
-POST /api/v1/tutor/conversations/{id}/messages -> answer + sources + noEvidence
-GET /api/v1/tutor/conversations/{id} -> persisted message history
-```
-
-## Phase 6 Agent Practice Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `practice_sessions`, `practice_messages`, and `evaluations` schema migration.
-2. Authenticated scenario, practice session, message, and finish APIs.
-3. Explicit server-side state machine for `WAIT_USER`, `HINT`, `DETAILED_HINT`, `SHOW_ANSWER`, and `COMPLETED`.
-4. Evaluation persistence with score, feedback, errors, knowledge points, next action, and hint level.
-5. Redis best-effort state cache with PostgreSQL as recovery source of truth.
-6. Frontend `/scenarios?courseId=&chapterId=` and `/practice/:sessionId` pages.
-
-Minimum demo path:
-
-```text
-Register or login
-Open a chapter and click Choose Scenario
-Start Introductions
-Submit an incorrect answer three times and confirm HINT -> DETAILED_HINT -> SHOW_ANSWER
-Submit correct answers and confirm the session reaches COMPLETED
-```
-
-API smoke path:
-
-```text
-GET /api/v1/scenarios -> available scenarios
-POST /api/v1/practice-sessions -> state WAIT_USER + agent prompt
-POST /api/v1/practice-sessions/{id}/messages -> evaluation + next state
-GET /api/v1/practice-sessions/{id} -> persisted messages and evaluations
-POST /api/v1/practice-sessions/{id}/finish -> COMPLETED
-```
-
-## Phase 7 Learning Record Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `learning_records` and `mistakes` schema migration.
-2. Practice completion creates an idempotent learning record.
-3. Incorrect evaluations generate persisted mistake rows.
-4. Authenticated learning APIs for record list, detail, and mistake list.
-5. Frontend `/practice/:sessionId/result`, `/learning-records`, and `/learning-records/:id` pages.
-
-Minimum demo path:
-
-```text
-Complete an Agent Practice session
-Open the result page
-Open Learning Records
-Open a learning detail page and confirm mistakes are shown
-```
-
-API smoke path:
-
-```text
-GET /api/v1/learning-records -> current user's records
-GET /api/v1/learning-records/{id} -> record detail + mistakes
-GET /api/v1/mistakes -> current user's mistakes
-```
-
-Backend:
-
-```bash
+\`\`\`powershell
 cd backend
-mvn test
-mvn spring-boot:run
-```
+./mvnw spring-boot:run
+\`\`\`
 
-Frontend:
+Windows PowerShell 也可以使用：
 
-```bash
+\`\`\`powershell
+cd backend
+./mvnw.cmd spring-boot:run
+\`\`\`
+
+### 前端
+
+\`\`\`powershell
 cd frontend
-npm install
-npm run lint
-npm run build
+npm ci
 npm run dev
-```
+\`\`\`
 
-Docker:
+前端默认访问 http://localhost:5173，API 基地址由 \`VITE_API_BASE_URL\` 配置，默认值为 \`/api/v1\`。
 
-```bash
-docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
-```
+## 配置说明
 
-Smoke test:
+复制 \`.env.example\` 为本地配置文件后按需修改。示例配置默认使用 Mock AI Provider，因此不需要 Qwen API Key 即可运行基础功能。
 
-```powershell
-.\scripts\smoke-test.ps1
-```
+重要配置包括：
 
-## Environment Notes
-
-Phase 0 targets Java 21. The current implementation is configured for Java 21 through Maven, Docker, and Spring Boot settings.
-
-Local verification requires Maven or a Maven Docker image. Docker images for Phase 0 reuse `maven:3.9.9-eclipse-temurin-21` for backend packaging, backend runtime, frontend build, and frontend static serving.
-
-## Phase 8 Frontend Flow Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. Frontend shell includes a route-level error boundary and `*` not-found page.
-2. Home page exposes direct entries for Courses, AI Tutor, Agent Practice, and Learning Records.
-3. `/tutor` can be opened from navigation without query parameters; it lets the learner choose a course before creating a tutor conversation.
-4. `/scenarios` can be opened from navigation without query parameters; it lets the learner choose a course before starting practice.
-5. Existing chapter-scoped links still preserve `courseId` and optional `chapterId`.
-6. Expired or invalid tokens continue to clear the auth session through the Axios `401` interceptor and protected routes redirect to `/login`.
-
-Minimum demo path:
-
-```text
-Register or login
-Home -> Courses -> Course -> Chapter -> Open Tutor
-Home -> Agent Practice -> choose course -> start scenario -> finish practice -> View Result
-Home -> Records -> learning detail
-Open /unknown -> Not Found -> Back to home
-```
-
-Validation:
-
-```text
-npm run lint -> PASS
-npx tsc -b -> PASS
-docker compose -f infra/docker-compose.yml build frontend -> PASS
-Backend Maven tests in Docker -> PASS
-docker compose -f infra/docker-compose.yml up -d --build -> PASS
-scripts\smoke-test.ps1 -> PASS
-GET http://localhost:5173/ and /tutor -> 200
-```
-
-Local note: native Windows `npm run build` passed in the latest Phase 9 verification.
-
-## Phase 9 Admin Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `/api/v1/admin/**` now requires `ADMIN` role; non-admin users receive `FORBIDDEN`.
-2. Admin course APIs cover list, detail, create, update, delete, chapter maintenance, and knowledge point maintenance.
-3. Admin deletion guards reject destructive deletes when related chapters, documents, practice sessions, learning records, or mistakes exist.
-4. Existing Admin Documents APIs are now protected by the same ADMIN gate.
-5. Frontend `/admin`, `/admin/courses`, `/admin/courses/:courseId/edit`, and `/admin/documents` provide admin-only management flows.
-6. No database migration was required because the existing course schema already includes the needed fields.
-
-Minimum demo path:
-
-```text
-Login as an ADMIN user
-Open Home -> Admin -> Courses
-Create a course
-Open Edit
-Create a chapter
-Select the chapter and add a knowledge point
-Open Admin -> Documents
-Upload a document and confirm processing status
-Login as a LEARNER and confirm /admin shows Admin access is required
-```
-
-API smoke path:
-
-```text
-GET /api/v1/admin/courses as LEARNER -> FORBIDDEN
-POST /api/v1/admin/courses as ADMIN -> course detail
-POST /api/v1/admin/courses/{id}/chapters as ADMIN -> chapter
-POST /api/v1/admin/chapters/{id}/knowledge-points as ADMIN -> knowledge point
-DELETE /api/v1/admin/courses/{id} with related chapters -> VALIDATION_ERROR
-```
-
-Validation:
-
-```text
-Backend Maven tests in Docker -> PASS
-npm run lint -> PASS
-npx tsc -b -> PASS
-npm run build -> PASS
-docker compose -f infra/docker-compose.yml up -d --build -> PASS
-scripts\smoke-test.ps1 -> PASS
-GET http://localhost:5173/admin and /admin/courses -> 200
-```
-
-## Phase 10 System Testing Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. `scripts/test-all.ps1` provides one-command core verification.
-2. `scripts/api-smoke-test.ps1` provides real HTTP smoke coverage for the running Compose stack.
-3. API smoke covers Auth, Course, Admin authorization and CRUD, Document upload, Embedding, RAG, Tutor, Practice, Learning Records, Mistakes, and frontend SPA routes.
-4. `docs/测试执行记录.md` records the Phase 10 command scope, result, and known limitations.
-
-Minimum demo path:
-
-```text
-docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
-.\scripts\api-smoke-test.ps1
-```
-
-Full validation:
-
-```powershell
-.\scripts\test-all.ps1
-```
-
-Verified result:
-
-```text
-Backend Maven tests in Docker -> PASS
-Frontend lint -> PASS
-Frontend production build -> PASS
-Docker Compose startup -> PASS
-Health smoke test -> PASS
-API smoke test -> PASS
-```
-
-## Phase 11 AI Evaluation Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. RAG evaluation datasets: `datasets/rag/questions.csv`, `expected_chunks.csv`, and `expected_answers.csv`.
-2. Agent evaluation datasets: `datasets/agent/user_replies.csv`, `expected_actions.csv`, and `scenario_cases.json`.
-3. RAG evaluation script: `scripts/run-rag-eval.ps1`.
-4. Agent evaluation script: `scripts/run-agent-eval.ps1`.
-5. Experiment outputs under `experiments/rag/latest` and `experiments/agent/latest`.
-
-Verified baseline:
-
-```text
-RAG mock baseline: Recall@5=1.0, Precision@5=0.375, MRR=1.0, questionCount=2
-Agent mock baseline: expectedActionAccuracy=1.0, expectedStateAccuracy=1.0, caseCount=4
-```
-
-Minimum demo path:
-
-```powershell
-.\scripts\run-rag-eval.ps1
-.\scripts\run-agent-eval.ps1
-```
-
-Limitation: Phase 11 metrics are deterministic local mock-provider baselines. They do not claim real Qwen model quality.
-
-## Phase 12 Optimization Status
-
-Current verified status: `PASS`.
-
-Phase 12 added named AI evaluation runs for parameter experiments and recorded the optimization decision in `docs/优化记录.md`.
-
-Verified results:
-
-```text
-RAG baseline latest: TopK=5, threshold=0.1, Recall@K=1.0, Precision@K=0.375, MRR=1.0
-RAG phase-12-topk3: TopK=3, threshold=0.1, Recall@K=1.0, Precision@K=0.3333333333333333, MRR=1.0
-Agent phase-12-baseline: expectedActionAccuracy=1.0, expectedStateAccuracy=1.0
-```
-
-Runtime RAG defaults remain unchanged because the candidate TopK=3 experiment did not improve the measured baseline.
-
-## Phase 13 Docker / Deployment Status
-
-Current verified status: `PASS`.
-
-Implemented:
-
-1. Production simulation overlay: `infra/docker-compose.prod.yml`.
-2. Production environment template: `.env.production.example`.
-3. Deployment smoke script: `scripts/deploy-smoke-test.ps1`.
-4. Deployment instructions in `infra/README.md`.
-
-Verified commands:
-
-```powershell
-docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.production.example config
-docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.example up -d --build
-.\scripts\deploy-smoke-test.ps1
-```
-
-Result:
-
-```text
-PostgreSQL healthy
-Redis healthy
-Backend healthy
-Frontend running
-Deploy smoke test PASS
-```
-
-`.env.production.example` contains placeholders only. Create a local untracked env file with real secrets before a real deployment.
-
-## Demo Data and Offline Fallback
-
-The local environment includes richer demo seed data through Flyway migration `V9__demo_content_seed.sql`.
-
-Seeded demo content:
-
-1. Four published courses from A1 to B1.
-2. Travel, daily-life, cafe, market, transport, and conversation chapters.
-3. Knowledge points for speaking, vocabulary, listening, and grammar.
-4. Completed demo documents and chunks for knowledge-base/RAG display.
-
-Frontend demo fallback is controlled by:
-
-```text
+\`\`\`dotenv
+CHAT_PROVIDER=mock
+EMBEDDING_PROVIDER=mock
+QWEN_API_KEY=
 VITE_ENABLE_DEMO_FALLBACK=true
-```
+\`\`\`
 
-When enabled, network/API connection failures fall back to local mock data for login, courses, chapters, Tutor, Agent Practice, Learning Records, and read-only Admin lists. Backend 401/403/validation errors are still treated as real errors unless the user explicitly enters the demo workspace from the login page.
+接入真实 Qwen 服务时，请在本地环境配置 \`QWEN_API_KEY\`，不要把真实密钥提交到 GitHub。生产示例配置 \`.env.production.example\` 默认关闭前端 Demo fallback。
+
+## 数据库与演示数据
+
+数据库迁移位于 \`backend/src/main/resources/db/migration\`，由 Flyway 自动执行。迁移 \`V9__demo_content_seed.sql\` 会为本地演示补充课程、章节、知识点、文档和文档分块数据。
+
+主要数据表包括：
+
+- \`users\`：用户、角色和学习等级
+- \`courses\`、\`chapters\`、\`knowledge_points\`：课程内容
+- \`documents\`、\`document_chunks\`：知识库文档和检索分块
+- \`learning_records\`、\`mistakes\`：学习记录和错题
+- \`tutor_conversations\`、\`practice_sessions\`：AI 对话和情景练习
+
+## 项目结构
+
+\`\`\`text
+RAG项目/
+├── backend/                  # Spring Boot 后端
+│   ├── src/main/java/        # 业务模块、API、鉴权和 RAG 服务
+│   └── src/main/resources/   # 配置和 Flyway 数据库迁移
+├── frontend/                 # React + Vite 前端
+│   └── src/                  # 页面、组件、API 和本地演示数据
+├── infra/                    # Docker Compose、生产模拟配置和 PostgreSQL 初始化
+├── scripts/                  # 测试、API 冒烟、RAG 评估和部署检查脚本
+├── docs/                     # 产品、设计、测试、部署和阶段文档
+└── storage/documents/        # 本地文档存储目录
+\`\`\`
+
+## 测试与验证
+
+推荐使用统一测试脚本：
+
+\`\`\`powershell
+.\\scripts\\test-all.ps1
+\`\`\`
+
+该脚本会执行后端测试、前端 lint、前端构建、Docker Compose 启动、健康检查和 API 冒烟测试。
+
+其他常用命令：
+
+\`\`\`powershell
+.\\scripts\\api-smoke-test.ps1
+.\\scripts\\run-rag-eval.ps1
+.\\scripts\\deploy-smoke-test.ps1
+\`\`\`
+
+生产配置检查：
+
+\`\`\`powershell
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.production.example config
+\`\`\`
+
+## API 入口
+
+后端 API 前缀为 \`/api/v1\`，主要接口包括：
+
+- \`POST /auth/register\`：注册用户
+- \`POST /auth/login\`：登录并获取 JWT
+- \`GET /auth/me\`：获取当前用户
+- \`GET /courses\`：课程列表
+- \`GET /chapters/{id}\`：章节详情
+- \`POST /tutor/conversations\`：创建 Tutor 对话
+- \`POST /practice/sessions\`：创建情景练习
+- \`/admin/**\`：管理员课程和文档管理接口
+
+管理员接口要求 JWT 中包含 \`ADMIN\` 角色，普通学习者访问会返回 \`403 Forbidden\`。
+
+## 文档
+
+- [开发阶段计划](docs/17-开发阶段计划.md)
+- [Demo 演示说明](docs/DEMO.md)
+- [部署设计](docs/14-Docker与部署设计.md)
+- [测试方案](docs/15-测试方案.md)
+- [最终验收报告](docs/最终验收报告.md)
+- [设计一致性检查](docs/99-设计一致性检查.md)
+
+## 安全说明
+
+- \`.env.example\` 仅包含本地开发默认值，不要直接用于生产环境。
+- 不要提交真实的 Qwen API Key、JWT Secret、数据库密码或用户密码。
+- 生产环境应替换 \`JWT_SECRET\`、数据库密码、Redis 密码和所有默认凭据。
+- 管理员账号应通过受控的数据库初始化或后台权限流程创建。
+
+## License
+
+本项目用于学习、研究和课程项目展示。正式开源前请根据实际需要补充 License 文件。
