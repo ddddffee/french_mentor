@@ -40,3 +40,15 @@ experiments/rag/latest/results.csv
 ```
 
 This is a deterministic local baseline for the mock embedding provider and the small Phase 11 dataset. It is not a real Qwen quality claim.
+
+## Phase 12
+
+`phase-12-topk3` records a TopK=3 candidate retrieval run:
+
+```text
+Recall@3 = 1.0
+Precision@3 = 0.3333333333333333
+MRR = 1.0
+```
+
+It was not adopted as the runtime default because measured Precision@K was lower than the `latest` TopK=5 baseline while Recall@K and MRR stayed unchanged.

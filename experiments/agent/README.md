@@ -28,3 +28,14 @@ experiments/agent/latest/results.csv
 ```
 
 This is a deterministic local baseline for the mock chat provider and the small Phase 11 dataset. It is not a real Qwen quality claim.
+
+## Phase 12
+
+`phase-12-baseline` records the Agent policy regression check used by the optimization phase:
+
+```text
+expectedActionAccuracy = 1.0
+expectedStateAccuracy = 1.0
+```
+
+No Agent state-policy change was applied.

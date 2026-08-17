@@ -1,6 +1,7 @@
 param(
     [string]$BaseUrl = "http://localhost:8080/api/v1",
-    [string]$OutputDir = "experiments/agent"
+    [string]$OutputDir = "experiments/agent",
+    [string]$RunName = "latest"
 )
 
 $ErrorActionPreference = "Stop"
@@ -43,7 +44,7 @@ function Register-User {
 }
 
 $stamp = [DateTimeOffset]::UtcNow.ToString("yyyyMMdd-HHmmss")
-$runDir = Join-Path $OutputDir "latest"
+$runDir = Join-Path $OutputDir $RunName
 New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 
 Write-Output "[agent-eval] preparing learner and course context"
@@ -119,6 +120,7 @@ $count = [double]$replies.Count
 $metrics = [pscustomobject]@{
     runId = $stamp
     dataset = "datasets/agent/user_replies.csv"
+    runName = $RunName
     model = "mock"
     caseCount = $replies.Count
     expectedActionAccuracy = $actionMatches / $count

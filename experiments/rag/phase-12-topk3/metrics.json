@@ -1,0 +1,12 @@
+﻿{
+    "runId":  "20260817-141409",
+    "dataset":  "datasets/rag/questions.csv",
+    "runName":  "phase-12-topk3",
+    "topK":  3,
+    "similarityThreshold":  0.1,
+    "model":  "mock",
+    "recallAtK":  1,
+    "precisionAtK":  0.33333333333333331,
+    "mrr":  1,
+    "questionCount":  2
+}

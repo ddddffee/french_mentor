@@ -1,0 +1,5 @@
+﻿"replyId","scenarioCode","attemptsBefore","expectedNextAction","actualNextAction","actionMatch","expectedState","actualState","stateMatch","latencyMs"
+"agent-001","introductions","0","CONTINUE","CONTINUE","True","WAIT_USER","WAIT_USER","True","24"
+"agent-002","introductions","0","HINT","HINT","True","HINT","HINT","True","33"
+"agent-003","introductions","1","HINT","HINT","True","DETAILED_HINT","DETAILED_HINT","True","16"
+"agent-004","cafe-order","0","CONTINUE","CONTINUE","True","WAIT_USER","WAIT_USER","True","16"

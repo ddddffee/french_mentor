@@ -1,6 +1,9 @@
 param(
     [string]$BaseUrl = "http://localhost:8080/api/v1",
-    [string]$OutputDir = "experiments/rag"
+    [string]$OutputDir = "experiments/rag",
+    [string]$RunName = "latest",
+    [int]$TopK = 5,
+    [double]$SimilarityThreshold = 0.1
 )
 
 $ErrorActionPreference = "Stop"
@@ -90,7 +93,7 @@ Je m'appelle Marie means my name is Marie. Learners introduce their name with je
 }
 
 $stamp = [DateTimeOffset]::UtcNow.ToString("yyyyMMdd-HHmmss")
-$runDir = Join-Path $OutputDir "latest"
+$runDir = Join-Path $OutputDir $RunName
 New-Item -ItemType Directory -Force -Path $runDir | Out-Null
 
 Write-Output "[rag-eval] preparing users and course data"
@@ -128,8 +131,6 @@ $rows = @()
 $recallSum = 0.0
 $precisionSum = 0.0
 $rrSum = 0.0
-$topK = 5
-$threshold = 0.1
 
 foreach ($question in $questions) {
     $expected = $expectedChunks | Where-Object { $_.question_id -eq $question.id } | Select-Object -First 1
@@ -139,8 +140,8 @@ foreach ($question in $questions) {
         courseId = [long]$targetCourse.id
         chapterId = [long]$targetChapter.id
         question = $question.question
-        topK = $topK
-        similarityThreshold = $threshold
+        topK = $TopK
+        similarityThreshold = $SimilarityThreshold
     }
     $latencyMs = [int](((Get-Date) - $started).TotalMilliseconds)
     Assert-ApiSuccess $result "RAG search $($question.id)"
@@ -183,8 +184,9 @@ $count = [double]$questions.Count
 $metrics = [pscustomobject]@{
     runId = $stamp
     dataset = "datasets/rag/questions.csv"
-    topK = $topK
-    similarityThreshold = $threshold
+    runName = $RunName
+    topK = $TopK
+    similarityThreshold = $SimilarityThreshold
     model = "mock"
     recallAtK = $recallSum / $count
     precisionAtK = $precisionSum / $count

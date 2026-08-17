@@ -52,3 +52,14 @@ Run Agent expected-action evaluation:
 ```
 
 Both scripts write latest results under `experiments/rag/latest` and `experiments/agent/latest`.
+
+## Phase 12
+
+Optimization experiments can write named result directories:
+
+```powershell
+.\scripts\run-rag-eval.ps1 -RunName phase-12-topk3 -TopK 3 -SimilarityThreshold 0.1
+.\scripts\run-agent-eval.ps1 -RunName phase-12-baseline
+```
+
+Named runs are written under `experiments/rag/<RunName>` and `experiments/agent/<RunName>`.

@@ -480,3 +480,19 @@ Minimum demo path:
 ```
 
 Limitation: Phase 11 metrics are deterministic local mock-provider baselines. They do not claim real Qwen model quality.
+
+## Phase 12 Optimization Status
+
+Current verified status: `PASS`.
+
+Phase 12 added named AI evaluation runs for parameter experiments and recorded the optimization decision in `docs/优化记录.md`.
+
+Verified results:
+
+```text
+RAG baseline latest: TopK=5, threshold=0.1, Recall@K=1.0, Precision@K=0.375, MRR=1.0
+RAG phase-12-topk3: TopK=3, threshold=0.1, Recall@K=1.0, Precision@K=0.3333333333333333, MRR=1.0
+Agent phase-12-baseline: expectedActionAccuracy=1.0, expectedStateAccuracy=1.0
+```
+
+Runtime RAG defaults remain unchanged because the candidate TopK=3 experiment did not improve the measured baseline.

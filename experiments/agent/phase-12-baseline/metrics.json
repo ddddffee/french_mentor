@@ -1,0 +1,9 @@
+﻿{
+    "runId":  "20260817-141443",
+    "dataset":  "datasets/agent/user_replies.csv",
+    "runName":  "phase-12-baseline",
+    "model":  "mock",
+    "caseCount":  4,
+    "expectedActionAccuracy":  1,
+    "expectedStateAccuracy":  1
+}
