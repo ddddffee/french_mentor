@@ -496,3 +496,34 @@ Agent phase-12-baseline: expectedActionAccuracy=1.0, expectedStateAccuracy=1.0
 ```
 
 Runtime RAG defaults remain unchanged because the candidate TopK=3 experiment did not improve the measured baseline.
+
+## Phase 13 Docker / Deployment Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. Production simulation overlay: `infra/docker-compose.prod.yml`.
+2. Production environment template: `.env.production.example`.
+3. Deployment smoke script: `scripts/deploy-smoke-test.ps1`.
+4. Deployment instructions in `infra/README.md`.
+
+Verified commands:
+
+```powershell
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.production.example config
+docker compose -f infra/docker-compose.yml -f infra/docker-compose.prod.yml --env-file .env.example up -d --build
+.\scripts\deploy-smoke-test.ps1
+```
+
+Result:
+
+```text
+PostgreSQL healthy
+Redis healthy
+Backend healthy
+Frontend running
+Deploy smoke test PASS
+```
+
+`.env.production.example` contains placeholders only. Create a local untracked env file with real secrets before a real deployment.

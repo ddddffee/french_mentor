@@ -63,3 +63,13 @@ Optimization experiments can write named result directories:
 ```
 
 Named runs are written under `experiments/rag/<RunName>` and `experiments/agent/<RunName>`.
+
+## Phase 13
+
+`deploy-smoke-test.ps1` verifies a running deployment:
+
+```powershell
+.\scripts\deploy-smoke-test.ps1
+```
+
+It checks backend health, actuator health, frontend static serving, an admin SPA route, and the frontend `/api` proxy.
