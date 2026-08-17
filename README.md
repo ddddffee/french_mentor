@@ -24,6 +24,8 @@ AI Evaluation
 
 ## Current Status
 
+Final verified status: Phase 0-14 completed. Backend tests, frontend lint/build, Docker Compose startup, health smoke, API smoke, AI evaluation scripts, optimization records, production simulation config, deployment smoke, and final demo documentation have been verified.
+
 当前状态：Phase 0-10 已完成并验证通过。后端测试、前端 lint/build、health API、Flyway PGVector/Tutor 迁移、RAG/Tutor/Admin API smoke test、统一测试脚本和 full Docker Compose startup 均已通过。
 
 开发前请阅读：
@@ -75,6 +77,39 @@ docs/         Product, architecture, API, testing, and phase docs
 ```
 
 ## Local Commands
+
+Start local stack:
+
+```powershell
+docker compose -f infra/docker-compose.yml --env-file .env.example up -d --build
+```
+
+Run full core verification:
+
+```powershell
+.\scripts\test-all.ps1
+```
+
+Run deployment smoke:
+
+```powershell
+.\scripts\deploy-smoke-test.ps1
+```
+
+Run AI evaluation:
+
+```powershell
+.\scripts\run-rag-eval.ps1
+.\scripts\run-agent-eval.ps1
+```
+
+Final demo and acceptance docs:
+
+```text
+docs/DEMO.md
+docs/ROADMAP.md
+docs/最终验收报告.md
+```
 
 ## Phase 1 Authentication Status
 

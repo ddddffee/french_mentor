@@ -73,3 +73,16 @@ Named runs are written under `experiments/rag/<RunName>` and `experiments/agent/
 ```
 
 It checks backend health, actuator health, frontend static serving, an admin SPA route, and the frontend `/api` proxy.
+
+## Phase 14
+
+Final demo documentation uses the existing scripts:
+
+```powershell
+.\scripts\test-all.ps1
+.\scripts\deploy-smoke-test.ps1
+.\scripts\run-rag-eval.ps1
+.\scripts\run-agent-eval.ps1
+```
+
+See `docs/DEMO.md` and `docs/最终验收报告.md`.
