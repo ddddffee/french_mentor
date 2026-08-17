@@ -25,6 +25,7 @@
 3. Default local AI providers are deterministic mocks.
 4. Qwen integration is environment-variable based and requires real credentials.
 5. Evaluation datasets are small baselines and do not represent production model quality.
+6. Offline frontend fallback is for demo display only and does not persist business data.
 
 ## Future Work
 

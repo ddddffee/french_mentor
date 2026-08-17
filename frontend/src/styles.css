@@ -220,6 +220,16 @@ main {
   margin-top: 20px;
 }
 
+.demo-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.demo-panel h3,
+.demo-panel p {
+  margin: 0;
+}
+
 .primary-action {
   background: #1d4ed8;
   border-color: #1d4ed8;

@@ -1,6 +1,8 @@
 import { apiClient } from "./client";
 import type { ApiResponse } from "./auth";
 import type { ChapterDetail, ChapterSummary, CourseDetail, CourseSummary, KnowledgePointSummary } from "./course";
+import { demoCourses, findDemoChapter, findDemoCourse, toCourseSummary } from "./demoData";
+import { canUseDemoFallback } from "./demoFallback";
 
 export interface CoursePayload {
   code: string;
@@ -24,18 +26,39 @@ export interface KnowledgePointPayload {
 }
 
 export async function fetchAdminCourses(): Promise<CourseSummary[]> {
-  const response = await apiClient.get<ApiResponse<CourseSummary[]>>("/admin/courses");
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<CourseSummary[]>>("/admin/courses");
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return demoCourses.map(toCourseSummary);
+    }
+    throw error;
+  }
 }
 
 export async function fetchAdminCourse(courseId: string): Promise<CourseDetail> {
-  const response = await apiClient.get<ApiResponse<CourseDetail>>(`/admin/courses/${courseId}`);
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<CourseDetail>>(`/admin/courses/${courseId}`);
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return findDemoCourse(courseId);
+    }
+    throw error;
+  }
 }
 
 export async function fetchAdminChapter(chapterId: string): Promise<ChapterDetail> {
-  const response = await apiClient.get<ApiResponse<ChapterDetail>>(`/admin/chapters/${chapterId}`);
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<ChapterDetail>>(`/admin/chapters/${chapterId}`);
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return findDemoChapter(chapterId);
+    }
+    throw error;
+  }
 }
 
 export async function createAdminCourse(payload: CoursePayload): Promise<CourseDetail> {

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { login, type ApiResponse } from "../api/auth";
 import { AuthForm } from "../features/auth/AuthForm";
 import { useAuthStore } from "../stores/authStore";
+import { demoAuthResponse } from "../api/demoData";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -30,15 +31,31 @@ export function LoginPage() {
     }
   }
 
+  function startDemoSession() {
+    setSession(demoAuthResponse.token, demoAuthResponse.user);
+    navigate("/", { replace: true });
+  }
+
   return (
-    <AuthForm
-      errorMessage={errorMessage}
-      isSubmitting={isSubmitting}
-      mode="login"
-      onChange={onChange}
-      onSubmit={onSubmit}
-      values={values}
-    />
+    <section className="page-stack">
+      <AuthForm
+        errorMessage={errorMessage}
+        isSubmitting={isSubmitting}
+        mode="login"
+        onChange={onChange}
+        onSubmit={onSubmit}
+        values={values}
+      />
+      <div className="auth-panel demo-panel">
+        <div>
+          <h3>Demo mode</h3>
+          <p className="section-copy">Open the app with local mock data when the API is not connected.</p>
+        </div>
+        <button className="primary-action" type="button" onClick={startDemoSession}>
+          Enter demo workspace
+        </button>
+      </div>
+    </section>
   );
 }
 

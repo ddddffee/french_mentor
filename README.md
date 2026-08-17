@@ -562,3 +562,22 @@ Deploy smoke test PASS
 ```
 
 `.env.production.example` contains placeholders only. Create a local untracked env file with real secrets before a real deployment.
+
+## Demo Data and Offline Fallback
+
+The local environment includes richer demo seed data through Flyway migration `V9__demo_content_seed.sql`.
+
+Seeded demo content:
+
+1. Four published courses from A1 to B1.
+2. Travel, daily-life, cafe, market, transport, and conversation chapters.
+3. Knowledge points for speaking, vocabulary, listening, and grammar.
+4. Completed demo documents and chunks for knowledge-base/RAG display.
+
+Frontend demo fallback is controlled by:
+
+```text
+VITE_ENABLE_DEMO_FALLBACK=true
+```
+
+When enabled, network/API connection failures fall back to local mock data for login, courses, chapters, Tutor, Agent Practice, Learning Records, and read-only Admin lists. Backend 401/403/validation errors are still treated as real errors unless the user explicitly enters the demo workspace from the login page.

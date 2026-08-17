@@ -1,5 +1,7 @@
 import { apiClient } from "./client";
 import type { ApiResponse } from "./auth";
+import { demoLearningRecords, demoMistakes, findDemoLearningRecord } from "./demoData";
+import { canUseDemoFallback } from "./demoFallback";
 
 export interface Mistake {
   id: number;
@@ -29,16 +31,37 @@ export interface LearningRecordDetail extends LearningRecordSummary {
 }
 
 export async function fetchLearningRecords(): Promise<LearningRecordSummary[]> {
-  const response = await apiClient.get<ApiResponse<LearningRecordSummary[]>>("/learning-records");
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<LearningRecordSummary[]>>("/learning-records");
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return demoLearningRecords;
+    }
+    throw error;
+  }
 }
 
 export async function fetchLearningRecord(recordId: string): Promise<LearningRecordDetail> {
-  const response = await apiClient.get<ApiResponse<LearningRecordDetail>>(`/learning-records/${recordId}`);
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<LearningRecordDetail>>(`/learning-records/${recordId}`);
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return findDemoLearningRecord(recordId);
+    }
+    throw error;
+  }
 }
 
 export async function fetchMistakes(): Promise<Mistake[]> {
-  const response = await apiClient.get<ApiResponse<Mistake[]>>("/mistakes");
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<Mistake[]>>("/mistakes");
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return demoMistakes();
+    }
+    throw error;
+  }
 }

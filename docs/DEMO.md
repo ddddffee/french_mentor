@@ -15,6 +15,8 @@ Open:
 http://localhost:5173
 ```
 
+If the API is not connected, open `/login` and use `Enter demo workspace`. The frontend will use local mock data for course, tutor, practice, learning-record, and read-only admin displays when `VITE_ENABLE_DEMO_FALLBACK=true`.
+
 ## Learner Demo
 
 1. Register a learner at `http://localhost:5173/register`.

@@ -1,5 +1,7 @@
 import { apiClient } from "./client";
 import type { ApiResponse } from "./auth";
+import { demoAdminDocuments } from "./demoData";
+import { canUseDemoFallback } from "./demoFallback";
 
 export interface AdminDocument {
   id: number;
@@ -27,8 +29,15 @@ export interface UploadDocumentPayload {
 }
 
 export async function fetchAdminDocuments(): Promise<AdminDocument[]> {
-  const response = await apiClient.get<ApiResponse<AdminDocument[]>>("/admin/documents");
-  return response.data.data;
+  try {
+    const response = await apiClient.get<ApiResponse<AdminDocument[]>>("/admin/documents");
+    return response.data.data;
+  } catch (error) {
+    if (canUseDemoFallback(error)) {
+      return demoAdminDocuments;
+    }
+    throw error;
+  }
 }
 
 export async function uploadAdminDocument(payload: UploadDocumentPayload): Promise<AdminDocument> {
