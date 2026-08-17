@@ -12,6 +12,7 @@ import com.frenchmentor.course.Chapter;
 import com.frenchmentor.course.ChapterRepository;
 import com.frenchmentor.course.Course;
 import com.frenchmentor.course.CourseRepository;
+import com.frenchmentor.learning.LearningService;
 import com.frenchmentor.user.User;
 import com.frenchmentor.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,7 @@ public class PracticeService {
     private final ChatModelClient chatModelClient;
     private final ObjectMapper objectMapper;
     private final PracticeStateCache stateCache;
+    private final LearningService learningService;
 
     public PracticeService(
             UserRepository userRepository,
@@ -62,7 +64,8 @@ public class PracticeService {
             EvaluationRepository evaluationRepository,
             ChatModelClient chatModelClient,
             ObjectMapper objectMapper,
-            PracticeStateCache stateCache
+            PracticeStateCache stateCache,
+            LearningService learningService
     ) {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
@@ -73,6 +76,7 @@ public class PracticeService {
         this.chatModelClient = chatModelClient;
         this.objectMapper = objectMapper;
         this.stateCache = stateCache;
+        this.learningService = learningService;
     }
 
     @Transactional(readOnly = true)
@@ -159,6 +163,7 @@ public class PracticeService {
         session.setState(PracticeState.COMPLETED);
         session.setEndedAt(Instant.now());
         sessionRepository.save(session);
+        learningService.ensureRecordFor(session);
         stateCache.cache(session);
         return getSession(principal, sessionId);
     }
@@ -283,6 +288,7 @@ public class PracticeService {
                 session.setState(PracticeState.COMPLETED);
                 session.setEndedAt(Instant.now());
                 sessionRepository.save(session);
+                learningService.ensureRecordFor(session);
                 return "Practice completed. " + evaluation.getFeedback();
             }
             session.setCurrentStep(session.getCurrentStep() + 1);

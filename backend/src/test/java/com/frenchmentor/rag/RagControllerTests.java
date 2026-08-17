@@ -8,6 +8,8 @@ import com.frenchmentor.course.CourseRepository;
 import com.frenchmentor.course.CourseStatus;
 import com.frenchmentor.knowledge.DocumentChunkRepository;
 import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
+import com.frenchmentor.learning.LearningRecordRepository;
+import com.frenchmentor.learning.MistakeRepository;
 import com.frenchmentor.practice.EvaluationRepository;
 import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
@@ -71,6 +73,12 @@ class RagControllerTests {
     private ConversationRepository conversationRepository;
 
     @Autowired
+    private MistakeRepository mistakeRepository;
+
+    @Autowired
+    private LearningRecordRepository learningRecordRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     private Course course;
@@ -79,6 +87,8 @@ class RagControllerTests {
 
     @BeforeEach
     void setUp() {
+        mistakeRepository.deleteAll();
+        learningRecordRepository.deleteAll();
         evaluationRepository.deleteAll();
         practiceMessageRepository.deleteAll();
         practiceSessionRepository.deleteAll();

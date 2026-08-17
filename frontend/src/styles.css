@@ -571,6 +571,66 @@ main {
   margin: 0;
 }
 
+.result-grid {
+  align-items: center;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr auto auto;
+}
+
+.result-grid h2 {
+  margin: 10px 0 0;
+}
+
+.score-panel {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-width: 92px;
+  padding: 14px;
+}
+
+.score-panel strong {
+  font-size: 28px;
+}
+
+.score-panel span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.record-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.record-row {
+  align-items: center;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  color: inherit;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr auto;
+  padding: 14px;
+}
+
+.record-row p {
+  color: #5c6675;
+  margin: 4px 0 0;
+}
+
+.record-row > span {
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
 @media (max-width: 720px) {
   .app-header,
   .action-panel {
@@ -589,6 +649,8 @@ main {
   .knowledge-row,
   .document-form,
   .document-row,
+  .result-grid,
+  .record-row,
   .tutor-form {
     grid-template-columns: 1fr;
   }

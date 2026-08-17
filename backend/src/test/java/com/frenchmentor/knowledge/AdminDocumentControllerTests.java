@@ -6,6 +6,8 @@ import com.frenchmentor.course.ChapterRepository;
 import com.frenchmentor.course.Course;
 import com.frenchmentor.course.CourseRepository;
 import com.frenchmentor.course.CourseStatus;
+import com.frenchmentor.learning.LearningRecordRepository;
+import com.frenchmentor.learning.MistakeRepository;
 import com.frenchmentor.practice.EvaluationRepository;
 import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
@@ -71,6 +73,12 @@ class AdminDocumentControllerTests {
     private ConversationRepository conversationRepository;
 
     @Autowired
+    private MistakeRepository mistakeRepository;
+
+    @Autowired
+    private LearningRecordRepository learningRecordRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     private Course course;
@@ -78,6 +86,8 @@ class AdminDocumentControllerTests {
 
     @BeforeEach
     void setUp() {
+        mistakeRepository.deleteAll();
+        learningRecordRepository.deleteAll();
         evaluationRepository.deleteAll();
         practiceMessageRepository.deleteAll();
         practiceSessionRepository.deleteAll();

@@ -72,6 +72,15 @@ Implemented in Phase 6:
 3. Current state badge, message list, evaluation feedback, send action, and finish action.
 4. Chapter detail page entry into Agent Practice.
 
+## Phase 7 Scope
+
+Implemented in Phase 7:
+
+1. `/practice/:sessionId/result` practice result page.
+2. `/learning-records` learning history page.
+3. `/learning-records/:id` learning detail page with mistakes.
+4. Header entry for learning records.
+
 ## Run
 
 ```bash

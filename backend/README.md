@@ -108,6 +108,19 @@ Implemented in Phase 6:
 5. Redis best-effort state cache with PostgreSQL as recovery source of truth.
 6. Mock/Qwen-compatible chat abstraction reused for evaluation JSON.
 
+## Phase 7 Scope
+
+Implemented in Phase 7:
+
+1. Learning schema through `V8__learning_record_schema.sql`.
+2. Learning record and mistake persistence.
+3. Practice finish and completed practice flow create learning records idempotently.
+4. Learning APIs:
+   - `GET /api/v1/learning-records`
+   - `GET /api/v1/learning-records/{id}`
+   - `GET /api/v1/mistakes`
+5. User data isolation for learning records and mistakes.
+
 ## Run
 
 Requires Maven and Java 21 target runtime.

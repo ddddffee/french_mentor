@@ -1,6 +1,8 @@
 package com.frenchmentor.course;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frenchmentor.learning.LearningRecordRepository;
+import com.frenchmentor.learning.MistakeRepository;
 import com.frenchmentor.knowledge.DocumentChunkRepository;
 import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
 import com.frenchmentor.practice.EvaluationRepository;
@@ -68,11 +70,19 @@ class CourseControllerTests {
     @Autowired
     private KnowledgeDocumentRepository documentRepository;
 
+    @Autowired
+    private MistakeRepository mistakeRepository;
+
+    @Autowired
+    private LearningRecordRepository learningRecordRepository;
+
     private Course course;
     private Chapter firstChapter;
 
     @BeforeEach
     void setUp() {
+        mistakeRepository.deleteAll();
+        learningRecordRepository.deleteAll();
         evaluationRepository.deleteAll();
         practiceMessageRepository.deleteAll();
         practiceSessionRepository.deleteAll();

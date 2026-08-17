@@ -7,8 +7,11 @@ import { CourseDetailPage } from "./pages/CourseDetailPage";
 import { CourseListPage } from "./pages/CourseListPage";
 import { HomePage } from "./pages/HomePage";
 import { HealthPage } from "./pages/HealthPage";
+import { LearningDetailPage } from "./pages/LearningDetailPage";
+import { LearningRecordsPage } from "./pages/LearningRecordsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PracticePage } from "./pages/PracticePage";
+import { PracticeResultPage } from "./pages/PracticeResultPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ScenarioListPage } from "./pages/ScenarioListPage";
 import { useAuthStore } from "./stores/authStore";
@@ -30,6 +33,7 @@ export function App() {
           <Link to="/courses">Courses</Link>
           <Link to="/tutor">Tutor</Link>
           <Link to="/scenarios">Practice</Link>
+          <Link to="/learning-records">Records</Link>
           <Link to="/admin/documents">Documents</Link>
           <Link to="/health">Health</Link>
         </nav>
@@ -90,6 +94,30 @@ export function App() {
             element={
               <ProtectedRoute>
                 <PracticePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/practice/:sessionId/result"
+            element={
+              <ProtectedRoute>
+                <PracticeResultPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/learning-records"
+            element={
+              <ProtectedRoute>
+                <LearningRecordsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/learning-records/:recordId"
+            element={
+              <ProtectedRoute>
+                <LearningDetailPage />
               </ProtectedRoute>
             }
           />

@@ -8,6 +8,8 @@ import com.frenchmentor.course.CourseRepository;
 import com.frenchmentor.course.CourseStatus;
 import com.frenchmentor.knowledge.DocumentChunkRepository;
 import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
+import com.frenchmentor.learning.LearningRecordRepository;
+import com.frenchmentor.learning.MistakeRepository;
 import com.frenchmentor.practice.EvaluationRepository;
 import com.frenchmentor.practice.PracticeMessageRepository;
 import com.frenchmentor.practice.PracticeSessionRepository;
@@ -72,11 +74,19 @@ class TutorControllerTests {
     @Autowired
     private PracticeSessionRepository practiceSessionRepository;
 
+    @Autowired
+    private MistakeRepository mistakeRepository;
+
+    @Autowired
+    private LearningRecordRepository learningRecordRepository;
+
     private Course course;
     private Chapter chapter;
 
     @BeforeEach
     void setUp() {
+        mistakeRepository.deleteAll();
+        learningRecordRepository.deleteAll();
         evaluationRepository.deleteAll();
         practiceMessageRepository.deleteAll();
         practiceSessionRepository.deleteAll();

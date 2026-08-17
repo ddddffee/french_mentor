@@ -267,6 +267,35 @@ GET /api/v1/practice-sessions/{id} -> persisted messages and evaluations
 POST /api/v1/practice-sessions/{id}/finish -> COMPLETED
 ```
 
+## Phase 7 Learning Record Status
+
+Current verified status: `PASS`.
+
+Implemented:
+
+1. `learning_records` and `mistakes` schema migration.
+2. Practice completion creates an idempotent learning record.
+3. Incorrect evaluations generate persisted mistake rows.
+4. Authenticated learning APIs for record list, detail, and mistake list.
+5. Frontend `/practice/:sessionId/result`, `/learning-records`, and `/learning-records/:id` pages.
+
+Minimum demo path:
+
+```text
+Complete an Agent Practice session
+Open the result page
+Open Learning Records
+Open a learning detail page and confirm mistakes are shown
+```
+
+API smoke path:
+
+```text
+GET /api/v1/learning-records -> current user's records
+GET /api/v1/learning-records/{id} -> record detail + mistakes
+GET /api/v1/mistakes -> current user's mistakes
+```
+
 Backend:
 
 ```bash

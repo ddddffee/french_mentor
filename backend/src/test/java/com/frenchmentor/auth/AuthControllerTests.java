@@ -1,6 +1,18 @@
 package com.frenchmentor.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.frenchmentor.course.ChapterRepository;
+import com.frenchmentor.course.CourseRepository;
+import com.frenchmentor.course.KnowledgePointRepository;
+import com.frenchmentor.knowledge.DocumentChunkRepository;
+import com.frenchmentor.knowledge.KnowledgeDocumentRepository;
+import com.frenchmentor.learning.LearningRecordRepository;
+import com.frenchmentor.learning.MistakeRepository;
+import com.frenchmentor.practice.EvaluationRepository;
+import com.frenchmentor.practice.PracticeMessageRepository;
+import com.frenchmentor.practice.PracticeSessionRepository;
+import com.frenchmentor.tutor.ConversationRepository;
+import com.frenchmentor.tutor.MessageRepository;
 import com.frenchmentor.user.User;
 import com.frenchmentor.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,10 +50,58 @@ class AuthControllerTests {
     private UserRepository userRepository;
 
     @Autowired
+    private MistakeRepository mistakeRepository;
+
+    @Autowired
+    private LearningRecordRepository learningRecordRepository;
+
+    @Autowired
+    private EvaluationRepository evaluationRepository;
+
+    @Autowired
+    private PracticeMessageRepository practiceMessageRepository;
+
+    @Autowired
+    private PracticeSessionRepository practiceSessionRepository;
+
+    @Autowired
+    private MessageRepository tutorMessageRepository;
+
+    @Autowired
+    private ConversationRepository conversationRepository;
+
+    @Autowired
+    private DocumentChunkRepository chunkRepository;
+
+    @Autowired
+    private KnowledgeDocumentRepository documentRepository;
+
+    @Autowired
+    private KnowledgePointRepository knowledgePointRepository;
+
+    @Autowired
+    private ChapterRepository chapterRepository;
+
+    @Autowired
+    private CourseRepository courseRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setUp() {
+        mistakeRepository.deleteAll();
+        learningRecordRepository.deleteAll();
+        evaluationRepository.deleteAll();
+        practiceMessageRepository.deleteAll();
+        practiceSessionRepository.deleteAll();
+        tutorMessageRepository.deleteAll();
+        conversationRepository.deleteAll();
+        chunkRepository.deleteAll();
+        documentRepository.deleteAll();
+        knowledgePointRepository.deleteAll();
+        chapterRepository.deleteAll();
+        courseRepository.deleteAll();
         userRepository.deleteAll();
     }
 

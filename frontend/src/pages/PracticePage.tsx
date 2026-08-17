@@ -90,6 +90,7 @@ export function PracticePage() {
               <button disabled={session.state === "COMPLETED" || finishMutation.isPending} onClick={() => finishMutation.mutate()}>
                 Finish
               </button>
+              {session.state === "COMPLETED" && <Link className="primary-link" to={`/practice/${session.id}/result`}>View Result</Link>}
             </div>
           </>
         )}
